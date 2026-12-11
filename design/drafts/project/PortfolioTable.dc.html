@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InveX portfolio, table view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--color-bg:#0b0e11;--color-surface:#12161b;--color-surface-2:#1a2028;--color-border:#262d36;--color-text:#e6e9ed;--color-muted:#8b949e;--color-up:#34c77b;--color-down:#f0556a;--color-accent:#5b9cf5;
+--color-series-1:#5b9cf5;--color-series-2:#e3a857;--color-series-3:#34c7b5;--color-series-4:#b48ef0;--color-series-5:#f08a5b;--color-series-6:#93a1b3;
+--font-sans:"Geist",system-ui,sans-serif;--font-mono:"Geist Mono",ui-monospace,monospace;--font-size-xs:11px;--font-size-sm:12px;--font-size-md:13px;--font-size-lg:18px;
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--radius-1:4px;--radius-2:6px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-text)}
+.up{color:var(--color-up)}.down{color:var(--color-down)}.flat{color:var(--color-muted)}
+.s1{color:var(--color-series-1)}.s2{color:var(--color-series-2)}.s3{color:var(--color-series-3)}.s4{color:var(--color-series-4)}.s5{color:var(--color-series-5)}.s6{color:var(--color-series-6)}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--color-muted)}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<section aria-label="Portfolio" style="box-sizing: border-box; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-md); line-height: 1.4">
+<h2 style="margin: 0; font-size: var(--font-size-md); font-weight: 600">Portfolio</h2>
+<div style="display: flex; gap: var(--space-2)">
+<input aria-label="Describe the portfolio view you want" placeholder="Ask for a view, e.g. show my ETFs by weight" style="flex: 1; min-width: 0; font-family: var(--font-sans); height: 32px; box-sizing: border-box; padding: 0 var(--space-2); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-1); color: var(--color-text); font-size: var(--font-size-sm)">
+<button style="height: 32px; padding: 0 var(--space-3); background: var(--color-accent); border: 1px solid var(--color-accent); border-radius: var(--radius-1); color: var(--color-bg); font-family: var(--font-sans); font-size: var(--font-size-sm); font-weight: 600">Generate</button>
+</div>
+<div role="group" aria-label="View" style="align-self: flex-start; display: flex; padding: 2px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-1)">
+<button aria-pressed="false" style="height: 26px; padding: 0 var(--space-3); background: none; border: 0; border-radius: var(--radius-1); color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Charts</button>
+<button aria-pressed="true" style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface-2); border: 0; border-radius: var(--radius-1); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-sm); font-weight: 500">Table</button>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 860px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); font-size: var(--font-size-sm)">
+<thead>
+<tr>
+<th scope="col" style="width: 26%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">Symbol</th>
+<th scope="col" style="width: 11%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">Price</th>
+<th scope="col" style="width: 9%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">Qty</th>
+<th scope="col" style="width: 8%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">P/E</th>
+<th scope="col" style="width: 11%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">Day change</th>
+<th scope="col" style="width: 13%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">Total gain/loss</th>
+<th scope="col" style="width: 13%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">Market value</th>
+<th scope="col" style="width: 9%; padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--color-surface-2)">% of portfolio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">AAPL</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">Apple Inc.</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">262.40</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">40</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">33.1</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+0.82%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+3,214.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">10,496.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">14.73%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">MSFT</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">Microsoft Corp.</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">508.15</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">18</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">36.4</td>
+<td class="down num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">−0.35%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+2,105.30</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">9,146.70</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">12.84%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">CROX</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">Crocs Inc.</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">96.20</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">30</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">7.9</td>
+<td class="down num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">−1.12%</td>
+<td class="down num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">−412.50</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">2,886.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">4.05%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">VOO</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">Vanguard S&amp;P 500 ETF</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">628.30</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">25</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">27.2</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+0.45%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+4,380.25</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">15,707.50</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">22.04%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">IWM</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">iShares Russell 2000 ETF</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">247.60</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">20</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">17.8</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+0.51%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+318.40</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">4,952.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">6.95%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">VXUS</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">Vanguard Total Intl Stock ETF</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">74.85</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">80</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">15.9</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+0.22%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+702.40</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">5,988.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">8.40%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">UST</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">US Treasury Note 4.25% 2034</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">99.42</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">50</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">—</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+0.06%</td>
+<td class="down num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">−29.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">4,971.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">6.98%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">BND</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">Vanguard Total Bond Market ETF</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">73.90</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">90</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">—</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+0.11%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+121.50</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">6,651.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">9.33%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">BTC</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">Bitcoin</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">104,250.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">0.06</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">—</td>
+<td class="down num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">−0.94%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">+1,890.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">6,255.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">8.78%</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; font-weight: 400"><div style="display: flex; align-items: baseline; gap: var(--space-2)"><span class="num" style="font-weight: 500">CASH</span><span style="font-size: var(--font-size-xs); color: var(--color-muted)">US Dollar</span></div></th>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">1.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">4,200</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">—</td>
+<td class="flat num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">0.00%</td>
+<td class="flat num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">0.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">4,200.00</td>
+<td class="num" style="padding: 6px var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right">5.89%</td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<th scope="row" style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2); text-align: left; font-weight: 600">Total</th>
+<td style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2);"><br></td>
+<td style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2);"><br></td>
+<td style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2);"><br></td>
+<td class="up num" style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2); text-align: right">+0.11%</td>
+<td class="up num" style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2); text-align: right">+12,290.35</td>
+<td class="num" style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2); text-align: right; font-weight: 600">71,253.20</td>
+<td class="num" style="padding: 6px var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface-2); text-align: right">100.00%</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

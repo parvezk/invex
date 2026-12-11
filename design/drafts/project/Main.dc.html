@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InveX dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--color-bg:#0b0e11;--color-surface:#12161b;--color-surface-2:#1a2028;--color-border:#262d36;--color-text:#e6e9ed;--color-muted:#8b949e;--color-up:#34c77b;--color-down:#f0556a;--color-accent:#5b9cf5;
+--color-series-1:#5b9cf5;--color-series-2:#e3a857;--color-series-3:#34c7b5;--color-series-4:#b48ef0;--color-series-5:#f08a5b;--color-series-6:#93a1b3;
+--font-sans:"Geist",system-ui,sans-serif;--font-mono:"Geist Mono",ui-monospace,monospace;--font-size-xs:11px;--font-size-sm:12px;--font-size-md:13px;--font-size-lg:18px;
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--radius-1:4px;--radius-2:6px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-text)}
+.up{color:var(--color-up)}.down{color:var(--color-down)}.flat{color:var(--color-muted)}
+.s1{color:var(--color-series-1)}.s2{color:var(--color-series-2)}.s3{color:var(--color-series-3)}.s4{color:var(--color-series-4)}.s5{color:var(--color-series-5)}.s6{color:var(--color-series-6)}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--color-muted)}
+</style>
+</helmet>
+<div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-md); line-height: 1.4">
+
+<header style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap">
+<h1 style="margin: 0; font-size: var(--font-size-lg); font-weight: 600; letter-spacing: 0.02em">InveX</h1>
+<span class="num" style="color: var(--color-muted); font-size: var(--font-size-sm)">Fri Dec 11 2026 · market closed · sample data</span>
+</header>
+
+<section aria-label="Market indexes" style="display: flex; flex-wrap: wrap; gap: var(--space-3)">
+<sc-for list="{{ indexes }}" as="t" hint-placeholder-count="5">
+<div style="flex: 1 1 200px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1)">
+<div style="font-size: var(--font-size-xs); color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em">{{ t.name }}</div>
+<div class="num" style="font-size: var(--font-size-lg); font-weight: 500">{{ t.points }}</div>
+<div class="{{ t.cls }}" style="font-size: var(--font-size-sm)">{{ t.change }}</div>
+<svg class="{{ t.dir }}" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" style="width: 100%; height: 36px; margin-top: var(--space-1)"><path d="{{ t.area }}" fill="currentColor" fill-opacity="0.16"></path><path d="{{ t.line }}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></path></svg>
+</div>
+</sc-for>
+</section>
+
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-1)">
+<h2 style="margin: 0; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em">US market summary</h2>
+<p style="margin: 0; max-width: 110ch">Stocks closed mostly higher. The S&amp;P 500 rose 0.46% and the Nasdaq gained 0.64% as large-cap technology led, while the Dow slipped 0.18% on weakness in industrials. Small caps added 0.49%. Volatility eased, with the VIX down 3.77% to 15.84, and Treasury yields were little changed.</p>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+
+<section aria-label="Watchlist" style="flex: 1 1 300px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2)">
+<h2 style="margin: 0; font-size: var(--font-size-md); font-weight: 600">Watchlist</h2>
+<div style="display: flex; gap: var(--space-2)">
+<input aria-label="Ticker to add" placeholder="Add ticker" style="flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 var(--space-2); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-1); color: var(--color-text); font-family: var(--font-mono); font-size: var(--font-size-sm)">
+<button style="height: 32px; padding: 0 var(--space-3); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-1); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-sm)">Add</button>
+</div>
+<sc-for list="{{ watchlist }}" as="w" hint-placeholder-count="4">
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-2) var(--space-3); display: flex; align-items: center; gap: var(--space-3)">
+<div style="flex: 1; min-width: 0">
+<div class="num" style="font-weight: 500">{{ w.ticker }}</div>
+<div style="font-size: var(--font-size-xs); color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.name }}</div>
+</div>
+<svg class="{{ w.dir }}" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" style="width: 72px; height: 28px; flex: none"><path d="{{ w.area }}" fill="currentColor" fill-opacity="0.16"></path><path d="{{ w.line }}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></path></svg>
+<div style="text-align: right; flex: none">
+<div class="num">{{ w.price }}</div>
+<div class="{{ w.cls }}" style="font-size: var(--font-size-xs)">{{ w.change }}</div>
+</div>
+<button aria-label="Remove from watchlist" style="flex: none; width: 24px; height: 24px; padding: 0; background: none; border: 0; color: var(--color-muted); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="Portfolio" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3)">
+<h2 style="margin: 0; font-size: var(--font-size-md); font-weight: 600">Portfolio</h2>
+<div style="display: flex; gap: var(--space-2)">
+<input aria-label="Describe the portfolio view you want" placeholder="Ask for a view, e.g. show my ETFs by weight" style="flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 var(--space-2); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-1); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-sm)">
+<button style="height: 32px; padding: 0 var(--space-3); background: var(--color-accent); border: 1px solid var(--color-accent); border-radius: var(--radius-1); color: var(--color-bg); font-family: var(--font-sans); font-size: var(--font-size-sm); font-weight: 600">Generate</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-3)">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+<div style="flex: 1 1 160px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-2) var(--space-3)">
+<div style="font-size: var(--font-size-xs); color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em">{{ s.label }}</div>
+<div class="num" style="font-size: var(--font-size-lg); font-weight: 500">{{ s.value }}</div>
+<div class="{{ s.cls }}" style="font-size: var(--font-size-xs); min-height: 16px">{{ s.delta }}</div>
+</div>
+</sc-for>
+</div>
+
+<div role="group" aria-label="View" style="align-self: flex-start; display: flex; padding: 2px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-1)">
+<button aria-pressed="true" style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface-2); border: 0; border-radius: var(--radius-1); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-sm); font-weight: 500">Charts</button>
+<button aria-pressed="false" style="height: 26px; padding: 0 var(--space-3); background: none; border: 0; border-radius: var(--radius-1); color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Table</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-3)">
+<sc-for list="{{ donuts }}" as="d" hint-placeholder-count="2">
+<div style="flex: 1 1 380px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2)">
+<h3 style="margin: 0; font-size: var(--font-size-sm); font-weight: 500; color: var(--color-muted)">{{ d.title }}</h3>
+<div style="display: flex; align-items: center; gap: var(--space-5)">
+<svg viewBox="0 0 120 120" role="img" aria-label="{{ d.title }}" style="width: 150px; height: 150px; flex: none"><g transform="rotate(-90 60 60)"><sc-for list="{{ d.segs }}" as="g" hint-placeholder-count="6"><circle class="{{ g.cls }}" cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="18" stroke-dasharray="{{ g.dash }}" stroke-dashoffset="{{ g.off }}"></circle></sc-for></g></svg>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1)">
+<sc-for list="{{ d.segs }}" as="g" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm)"><span class="{{ g.cls }}" style="width: 8px; height: 8px; border-radius: 2px; background: currentColor; flex: none"></span><span style="flex: 1; color: var(--color-text)">{{ g.name }}</span><span class="num" style="color: var(--color-muted)">{{ g.pct }}</span></div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-for>
+
+<div style="flex: 1 1 380px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2)">
+<h3 style="margin: 0; font-size: var(--font-size-sm); font-weight: 500; color: var(--color-muted)">Each asset as % of portfolio</h3>
+<svg viewBox="0 0 440 180" role="img" aria-label="Each asset as % of portfolio" style="width: 100%; height: auto"><line x1="0" y1="150" x2="440" y2="150" stroke="currentColor" class="flat" stroke-opacity="0.4"></line><sc-for list="{{ weightBars }}" as="b" hint-placeholder-count="10"><rect class="s1" x="{{ b.x }}" y="{{ b.y }}" width="28" height="{{ b.h }}" rx="2" fill="currentColor"></rect><text class="flat num" x="{{ b.cx }}" y="{{ b.ty }}" text-anchor="middle" font-size="9" fill="currentColor">{{ b.val }}</text><text class="flat num" x="{{ b.cx }}" y="166" text-anchor="middle" font-size="10" fill="currentColor">{{ b.label }}</text></sc-for></svg>
+</div>
+
+<div style="flex: 1 1 380px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2)">
+<h3 style="margin: 0; font-size: var(--font-size-sm); font-weight: 500; color: var(--color-muted)">Stocks and stock ETFs by YTD return</h3>
+<svg viewBox="0 0 440 180" role="img" aria-label="Stocks and stock ETFs by YTD return" style="width: 100%; height: auto"><line x1="0" y1="{{ ytdZero }}" x2="440" y2="{{ ytdZero }}" stroke="currentColor" class="flat" stroke-opacity="0.4"></line><sc-for list="{{ ytdBars }}" as="b" hint-placeholder-count="6"><rect class="{{ b.dir }}" x="{{ b.x }}" y="{{ b.y }}" width="40" height="{{ b.h }}" rx="2" fill="currentColor"></rect><text class="flat num" x="{{ b.cx }}" y="{{ b.ty }}" text-anchor="middle" font-size="9" fill="currentColor">{{ b.val }}</text><text class="flat num" x="{{ b.cx }}" y="174" text-anchor="middle" font-size="10" fill="currentColor">{{ b.label }}</text></sc-for></svg>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1010}}'>
+class Component extends DCLogic {
+renderVals() {
+const spark = (a) => { const mn = Math.min(...a), mx = Math.max(...a), n = a.length; const line = 'M' + a.map((v, i) => (i / (n - 1) * 100).toFixed(1) + ' ' + (30 - (v - mn) / (mx - mn) * 28).toFixed(1)).join(' L'); return { line, area: line + ' L100 32 L0 32 Z' }; };
+const row = (o, day) => ({ ...o, ...spark(day), dir: o.up ? 'up' : 'down', cls: (o.up ? 'up' : 'down') + ' num' });
+const indexes = [
+row({ name: 'S&P 500', points: '6,842.17', change: '▲ +31.42 (+0.46%)', up: true }, [6810.75,6807.7,6814.41,6825.56,6820,6818.22,6827.08,6829.45,6812.32,6833.98,6818.02,6819.03,6837.98,6818.81,6827.33,6820.91,6823.19,6837.79,6844.67,6843.51,6843.38,6829.84,6843.4,6842.17]),
+row({ name: 'Nasdaq', points: '22,418.63', change: '▲ +142.80 (+0.64%)', up: true }, [22275.83,22321.25,22245.16,22324.72,22265.31,22259.61,22334.72,22343.16,22361.81,22363.46,22371.49,22368.37,22303.97,22340.45,22327.79,22384.84,22363.48,22361.33,22416.59,22375.09,22437.43,22412.02,22382.49,22418.63]),
+row({ name: 'Dow Jones', points: '47,215.40', change: '▼ −86.15 (−0.18%)', up: false }, [47301.55,47292.19,47280.73,47312.81,47293.23,47273.12,47293.45,47281.07,47264.94,47272.71,47246.73,47233,47262.64,47254.51,47246.12,47231.81,47238.44,47210.09,47252.05,47210.71,47201.56,47246.04,47226.01,47215.4]),
+row({ name: 'Russell 2000', points: '2,486.92', change: '▲ +12.07 (+0.49%)', up: true }, [2474.85,2473.25,2475.73,2475.52,2478.06,2479,2475.73,2475.92,2480.04,2475.35,2478.27,2482.96,2483.4,2481.1,2481.07,2482.8,2481.17,2482.02,2487.2,2482.99,2486.15,2482.14,2489.57,2486.92]),
+row({ name: 'VIX', points: '15.84', change: '▼ −0.62 (−3.77%)', up: false }, [16.46,16.29,16.55,16.29,16.23,16.31,16.42,16.21,16.03,16.18,16.02,16.38,16.04,16.14,16.12,16.23,16.12,16.21,15.87,15.83,15.92,15.85,15.99,15.84]),
+];
+const watchlist = [
+row({ ticker: 'NVDA', name: 'NVIDIA Corp.', price: '184.32', change: '+2.41 (+1.33%)', up: true }, [181.91,182.49,182.13,182.92,182.14,182.58,183.19,182.58,182.47,183.26,183.63,183.69,182.63,182.84,183.11,182.72,182.97,183.96,184.33,183.45,184.09,183.75,183.68,184.32]),
+row({ ticker: 'TSLA', name: 'Tesla Inc.', price: '412.75', change: '−6.20 (−1.48%)', up: false }, [418.95,420.49,420.2,417.04,418.66,415.95,418.74,416.34,415.98,417.36,414.57,417.48,415.09,414.47,415.66,414.79,414.88,416.24,413.88,415.92,411.71,413.66,413.67,412.75]),
+row({ ticker: 'AMZN', name: 'Amazon.com Inc.', price: '238.10', change: '+1.05 (+0.44%)', up: true }, [237.05,237.29,237.2,236.86,237.52,237.26,237.28,237.61,237.6,237.21,237.8,237.42,237.3,237.44,237.37,237.93,237.98,237.88,237.51,237.85,238.19,237.97,237.82,238.1]),
+row({ ticker: 'META', name: 'Meta Platforms Inc.', price: '702.44', change: '−3.90 (−0.55%)', up: false }, [706.34,706.44,706.22,705.32,706.09,704.46,706.29,704.09,706.32,703.83,703.98,703.35,704.83,703.96,704.45,702.52,702.43,702.09,702.25,703.1,701.75,704.11,702.1,702.44]),
+];
+const stats = [
+{ label: 'Total value', value: '$71,253.20', delta: '', cls: 'flat num' },
+{ label: 'Day change', value: '+$80.10', delta: '+0.11%', cls: 'up num' },
+{ label: 'Total gain/loss', value: '+$12,290.35', delta: '+20.84%', cls: 'up num' },
+{ label: 'Cash', value: '$4,200.00', delta: '5.89% of portfolio', cls: 'flat num' },
+];
+const C = 2 * Math.PI * 44;
+const donut = (title, parts) => { let acc = 0; return { title, segs: parts.map(([name, v], i) => { const len = v / 100 * C; const g = { name, pct: v.toFixed(2) + '%', cls: 's' + (i + 1), dash: len.toFixed(2) + ' ' + (C - len).toFixed(2), off: (-acc).toFixed(2) }; acc += len; return g; }) }; };
+const donuts = [
+donut('Allocation by asset type', [['Stocks', 31.62], ['Stock ETFs', 37.40], ['Bonds', 6.98], ['Bond ETFs', 9.33], ['Crypto', 8.78], ['Cash', 5.89]]),
+donut('Allocation by class', [['US large cap', 49.61], ['US small cap', 11.00], ['International', 8.40], ['Bonds', 16.31], ['Crypto', 8.78], ['Cash', 5.89]]),
+];
+const weights = [['VOO', 22.04], ['AAPL', 14.73], ['MSFT', 12.84], ['BND', 9.33], ['BTC', 8.78], ['VXUS', 8.40], ['UST', 6.98], ['IWM', 6.95], ['CASH', 5.89], ['CROX', 4.05]];
+const weightBars = weights.map(([label, v], i) => { const h = v * 5.4, x = 10 + i * 43; return { label, val: v.toFixed(1) + '%', x, cx: x + 14, h: h.toFixed(1), y: (150 - h).toFixed(1), ty: (145 - h).toFixed(1) }; });
+const zero = 96, k = 4;
+const ytd = [['VXUS', 19.3], ['VOO', 16.4], ['AAPL', 14.2], ['MSFT', 9.6], ['IWM', 7.9], ['CROX', -11.8]];
+const ytdBars = ytd.map(([label, v], i) => { const h = Math.abs(v) * k, x = 20 + i * 70; return { label, val: (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%', dir: v >= 0 ? 'up' : 'down', x, cx: x + 20, h, y: v >= 0 ? zero - h : zero, ty: v >= 0 ? zero - h - 5 : zero + h + 11 }; });
+return { indexes, watchlist, stats, donuts, weightBars, ytdBars, ytdZero: zero };
+}
+}
+</script>
+</body>
+</html>
