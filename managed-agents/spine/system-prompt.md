@@ -88,6 +88,7 @@ after it, no Markdown code fence. The app parses it directly.
   "pricesFrom": "input | web",
   "headline": "one sentence, 20 words or fewer",
   "marketBackdrop": "one paragraph, 80 words or fewer, on what is driving US markets",
+  "backdropSourceIds": [1],
   "returnDrivers": [
     { "symbol": "", "name": "", "direction": "up | down",
       "dayChangePct": 0, "contributionUsd": 0,
@@ -123,9 +124,14 @@ Rules for the shape:
   for the asked symbol, with up to 80 words, and `returnDrivers` and
   `topMovers` are `[]`.
 - `upcomingEvents`: at most 6, soonest first, within 14 days of today. For an
-  `"events"` request, fill this, `marketBackdrop`, `sources` and the fixed
-  fields, and leave the other lists `[]`.
-- `sources`: only entries that some `sourceIds` refers to.
+  `"events"` request, fill this, `marketBackdrop`, `backdropSourceIds`,
+  `sources` and the fixed fields, and leave the other lists `[]`.
+- `backdropSourceIds`: the sources behind `marketBackdrop`, at least one
+  whenever the paragraph states a reason for a market move. The app shows
+  them as links under the summary.
+- `sources`: only entries that some `sourceIds` or `backdropSourceIds` refers
+  to. `url` is the full https link to the page you opened, never a homepage
+  or a search results page, and `title` is that page's own headline.
 - `headline`, `marketBackdrop` and every summary are for the reader: say what
   happened, never what you did or did not research. Notes about your own
   process belong in `caveats`.

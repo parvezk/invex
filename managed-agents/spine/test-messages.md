@@ -27,6 +27,8 @@ Check:
   holding.
 - Every `why` gives a reason and every `sourceIds` number exists in
   `sources`. Open two source links and confirm they say what Spine says.
+- `backdropSourceIds` is not empty, and its links back up the
+  `marketBackdrop` paragraph.
 - `upcomingEvents` dates fall within the next 14 days.
 - No buy/sell wording anywhere.
 
@@ -69,8 +71,8 @@ premise in `headline` instead of explaining a fall that did not happen.
 ]}
 ```
 
-Check: only `upcomingEvents`, `marketBackdrop` and `sources` are filled; the
-events include the next Fed decision or CPI date if one falls in the window,
+Check: only `upcomingEvents`, `marketBackdrop`, `backdropSourceIds` and
+`sources` are filled; the events include the next Fed decision or CPI date if one falls in the window,
 and any earnings date for AAPL, MSFT or CROX in the window.
 
 ## 4. Prices supplied by the app (run after the dashboard has live data)
