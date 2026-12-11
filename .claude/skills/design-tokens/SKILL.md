@@ -48,3 +48,31 @@ With the claude-artifacts tools: `list_files` on the artifact, then
 `read_file` with `paths` for every file under `project/`. Files under
 `artifact-type/` belong to the editor, not the design; skip them.
 The artifact link is at the top of `DESIGN.md`.
+
+`read_file` with `paths` saves each file under `/tmp/claude-tool-results/…`
+with a generated name; the result lists which is which. Copy them to
+`design/drafts/project/` under their real names and compare `sha256sum` with
+the hashes `list_files` gives.
+
+## Changing the design (verified 2026-12-11, dark to light)
+
+1. `get_artifact` with the link from `DESIGN.md` gives the slug (a UUID) and the
+   live version. `list_files` once; if the hashes of `project/*` equal the local
+   drafts, nobody edited the canvas by hand and the local copy is current.
+   Read `SKILL.md` of the artifact (the Design type's own rules) before a first change.
+2. Edit copies of the `.dc.html` files. A restyle is the `:root{}` block, the
+   same in all three artboards; everything else reads `var(--…)`.
+3. `publish_files` with the slug, `base_version`, `mode: "patch"` and one entry
+   per changed file (`as: "project/Main.dc.html"`, `path`: absolute). It refuses
+   files under `/tmp`: put the copies somewhere under `/home/user`. Send
+   `canvas.json` only when frames move. The link stays the same.
+4. Download again (above), run `node scripts/tokens-from-design.mjs design/drafts`,
+   update `DESIGN.md`.
+
+Check new colors before publishing: text, muted, up, down and accent need 4.5:1
+on surface, bg and surface-2; series colors 3:1 on surface. The table of
+ratios is in `DESIGN.md`.
+
+In the app, one thing sits outside the tokens: `color-scheme` in
+`app/globals.css`, which must match the theme. Components and Recharts props
+are all `var(--…)`.

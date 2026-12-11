@@ -53,7 +53,7 @@
   border: 1px solid var(--color-border); border-radius: var(--radius-1);
   font-family: var(--font-sans); font-size: var(--font-size-sm);
 }
-.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-bg); font-weight: 600; }
+.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-surface); font-weight: 600; }
 .icon { flex: none; width: 24px; height: 24px; padding: 0; background: none; border: 0; color: var(--color-muted); }
 
 .switch {
