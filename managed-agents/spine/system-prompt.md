@@ -126,3 +126,10 @@ Rules for the shape:
   `"events"` request, fill this, `marketBackdrop`, `sources` and the fixed
   fields, and leave the other lists `[]`.
 - `sources`: only entries that some `sourceIds` refers to.
+- `headline`, `marketBackdrop` and every summary are for the reader: say what
+  happened, never what you did or did not research. Notes about your own
+  process belong in `caveats`.
+- `caveats`: at most 4, only what changes how far the reader should trust the
+  digest (a price you could not get, a claim you could not source).
+- If the user's question assumes something the data contradicts, say so
+  plainly in `headline` and answer the corrected question.

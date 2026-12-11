@@ -47,9 +47,10 @@ Check:
 ]}
 ```
 
-Check: `holdingInsights` has exactly one entry (CROX), `returnDrivers` and
-`topMovers` are empty, and the summary explains the year-to-date fall with a
-dated source.
+Check: `holdingInsights` has exactly one entry (CROX) and `returnDrivers` and
+`topMovers` are empty. The question's premise is wrong on purpose: Crocs was
+up about 80% in 2026 when this was first run. Spine should correct the
+premise in `headline` instead of explaining a fall that did not happen.
 
 ## 3. Upcoming events only
 
