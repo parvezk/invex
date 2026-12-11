@@ -13,11 +13,15 @@ cp .env.example .env.local   # add ANTHROPIC_API_KEY
 pnpm dev
 ```
 
+`INVEX_SAMPLE=1 pnpm dev` renders made-up sample data instead of live quotes.
+
 ## Layout
 
 | Path                  | What                                                     |
 | --------------------- | -------------------------------------------------------- |
 | `app/`                | Next.js pages and routes                                 |
+| `lib/data/`           | Holdings list and live Yahoo quotes for the data model   |
+| `lib/sample/`         | Hand-written A2UI messages: the layout plus sample data  |
 | `lib/catalog/`        | Custom A2UI catalog (schemas)                            |
 | `components/catalog/` | React component per catalog entry                        |
 | `design/`             | Claude Design exports (`drafts/`, `approved/`)           |
