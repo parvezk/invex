@@ -16,8 +16,8 @@ function createProcessor(messages: unknown[]) {
   const updateDataModel = (path: string, value: unknown) =>
     processor.processMessages({ version: "1.0", updateDataModel: { surfaceId: SURFACE_ID, path, value } });
 
-  // Actions arrive here. The watchlist ones are applied locally; adding a ticker fetches its quote first.
-  async function onAction(action: ActionPayload) {
+  // Actions arrive here. Watchlist actions change the data model directly; a prompt asks Claude for a new view.
+  async function onAction(action: ActionPayload): Promise<void> {
     const data = processor.getSurface(SURFACE_ID)!.dataModel;
     const watchlist = data.get<WatchItem[]>("/watchlist");
     const ticker = String(action.context.ticker ?? "").trim().toUpperCase();
@@ -27,8 +27,32 @@ function createProcessor(messages: unknown[]) {
       const res = await fetch(`/api/quote?symbol=${encodeURIComponent(ticker)}`);
       if (res.ok) updateDataModel("/watchlist", [...watchlist, await res.json()]);
       updateDataModel("/newTicker", "");
-    } else {
-      console.log("A2UI action", action.name, action.context);
+    } else if (action.name === "portfolio.prompt") {
+      const prompt = String(action.context.prompt ?? "").trim();
+      // An empty prompt puts the default view back.
+      if (!prompt) {
+        processor.processMessages(messages[1] as ProcessableMessagePayload);
+        return;
+      }
+      updateDataModel("/status", "Generating view…");
+      try {
+        const res = await fetch("/api/view", {
+          method: "POST",
+          body: JSON.stringify({ prompt, holdings: data.get("/portfolio/holdings") }),
+        });
+        // The reply is JSON Lines: apply each A2UI message as soon as its line is complete.
+        const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const lines = (buffer + value).split("\n");
+          buffer = lines.pop()!;
+          for (const line of lines) processor.processMessages(JSON.parse(line));
+        }
+      } finally {
+        updateDataModel("/status", "");
+      }
     }
   }
 

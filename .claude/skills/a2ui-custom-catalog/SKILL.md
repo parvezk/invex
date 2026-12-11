@@ -113,3 +113,7 @@ return surface ? <A2uiSurface surface={surface} /> : null;
 - There is no conditional rendering in the protocol, so the catalog has `Show` (`value`, `equals`, `child`).
 - SVG presentation attributes accept `var(--token)`, so Recharts colors are token references.
 - Not tried: catalog functions (`createFunctionImplementation`), `checks` validation, `Catalog.toJson()` (a JSON document of the catalog, likely useful for the system prompt), `allowedParents`/`allowedChildren`, what an invalid message does (the processor validates strictly by default and has `processMessagesWithErrors`).
+
+## Component ids
+
+Ids must be valid identifiers: letters, digits and underscores only. An id with a hyphen (`gen-chart`) is rejected by the processor with "must be a valid UAX #31 identifier". Use `genChart`.
