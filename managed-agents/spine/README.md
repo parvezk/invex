@@ -17,7 +17,8 @@ The output shape is the JSON object at the end of `system-prompt.md`.
 - Model: `claude-opus-5-5`
 - Tools: the built-in agent toolset with `web_search` and `web_fetch` on.
   Spine also uses `bash` for the date and the arithmetic.
-- Skills: upload `skills/market-quotes/` as a custom skill and attach it.
+- Skills: upload `skills/market-quotes/SKILL.md` as a custom skill and attach it.
+  The script is inside the file, so there is nothing else to upload.
   Its script needs the environment to reach `query1.finance.yahoo.com`.
 - Environment: any cloud environment. The web tools run on Anthropic's
   servers, so the environment's network setting does not block them unless it
