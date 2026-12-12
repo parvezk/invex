@@ -63,7 +63,8 @@ export const ButtonApi = {
   schema: z.object({
     label: S.DynamicString,
     action: S.Action,
-    variant: z.enum(["default", "primary"]).optional(),
+    // "chip" is a small pill for a suggestion, such as a sample prompt.
+    variant: z.enum(["default", "primary", "chip"]).optional(),
     disabled: S.DynamicBoolean.optional(),
   }),
 };

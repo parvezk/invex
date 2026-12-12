@@ -76,6 +76,12 @@ input::placeholder{color:var(--color-muted)}
 <input disabled aria-label="Prompt" value="show my ETFs by weight" style="flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 var(--space-2); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-1); color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">
 <button disabled style="height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-1); font-family: var(--font-sans); font-size: var(--font-size-sm); background: var(--color-surface-2); border: 1px solid var(--color-border); color: var(--color-muted); font-weight: 600">Generate</button>
 </div>
+<h2 style="margin: 0; font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: 500; color: var(--color-accent)">Button variant=chip (enabled, hover, disabled)</h2>
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-2)">
+<button style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Show my ETFs</button>
+<button style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface); border: 1px solid var(--color-muted); border-radius: 999px; color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-sm)">Show my ETFs</button>
+<button disabled style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Show my ETFs</button>
+</div>
 </div>
 <div style="flex: 0 1 360px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2)">
 <h2 style="margin: 0; font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: 500; color: var(--color-accent)">Chart type=line</h2>
@@ -170,7 +176,7 @@ input::placeholder{color:var(--color-muted)}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1170}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1226}}'>
 class Component extends DCLogic {
 renderVals() {
 const pts = (a, w, h, top) => { const mn = Math.min(...a), mx = Math.max(...a), n = a.length; return 'M' + a.map((v, i) => (i / (n - 1) * w).toFixed(1) + ' ' + (top + h - (v - mn) / (mx - mn) * h).toFixed(1)).join(' L'); };

@@ -30,6 +30,13 @@ input::placeholder{color:var(--color-muted)}
 <select aria-label="Model" style="flex: none; height: 32px; box-sizing: border-box; padding: 0 var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-1); font-family: var(--font-sans); font-size: var(--font-size-sm); background: var(--color-surface); color: var(--color-text)"><option selected>Opus 5.5</option><option>Fable 5.2</option></select>
 <select aria-label="Effort" style="flex: none; height: 32px; box-sizing: border-box; padding: 0 var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-1); font-family: var(--font-sans); font-size: var(--font-size-sm); background: var(--color-surface); color: var(--color-text)"><option>Low effort</option><option selected>Medium effort</option><option>High effort</option><option>Extra high effort</option><option>Max effort</option></select>
 <button style="height: 32px; padding: 0 var(--space-3); background: var(--color-accent); border: 1px solid var(--color-accent); border-radius: var(--radius-1); color: var(--color-surface); font-family: var(--font-sans); font-size: var(--font-size-sm); font-weight: 600">Generate</button>
+<button style="height: 32px; padding: 0 var(--space-3); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-1); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-sm)">Reset</button>
+</div>
+<div aria-label="Sample prompts" role="group" style="display: flex; flex-wrap: wrap; gap: var(--space-2)">
+<button style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Show my ETFs by weight</button>
+<button style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Which holdings moved most today?</button>
+<button style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Top 5 holdings by total gain</button>
+<button style="height: 26px; padding: 0 var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">How is my portfolio split by asset class?</button>
 </div>
 <div role="group" aria-label="View" style="align-self: flex-start; display: flex; padding: 2px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-1)">
 <button aria-pressed="false" style="height: 26px; padding: 0 var(--space-3); background: none; border: 0; border-radius: var(--radius-1); color: var(--color-muted); font-family: var(--font-sans); font-size: var(--font-size-sm)">Charts</button>
@@ -167,7 +174,7 @@ input::placeholder{color:var(--color-muted)}
 </div>
 </section>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":540}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":578}}'>
 class Component extends DCLogic {
 renderVals() {
 return {};

@@ -1,12 +1,18 @@
 // The user's portfolio: what they own and what they paid. Prices come from Yahoo.
+//
+// To add a position, add one line with the ticker, how many you hold and what you paid per unit:
+//   { symbol: "NVDA", quantity: 10, cost: 120.5 },
+// The name comes from Yahoo. So does the type: a stock, an ETF (counted as a stock ETF) or crypto.
+// The asset class is assumed to be "US large cap" (or "Crypto"). Set `type` and `assetClass`
+// yourself when that is wrong: a bond ETF, a small cap, an international fund.
 export type Holding = {
   symbol: string;
-  name: string;
-  type: "Stocks" | "Stock ETFs" | "Bonds" | "Bond ETFs" | "Crypto" | "Cash";
-  assetClass: "US large cap" | "US small cap" | "International" | "Bonds" | "Crypto" | "Cash";
   quantity: number;
   cost: number; // per unit
-  yahoo?: string; // Yahoo symbol when it differs from `symbol`
+  name?: string;
+  type?: "Stocks" | "Stock ETFs" | "Bonds" | "Bond ETFs" | "Crypto" | "Cash";
+  assetClass?: "US large cap" | "US small cap" | "International" | "Bonds" | "Crypto" | "Cash";
+  yahoo?: string; // Yahoo symbol when it differs from `symbol`, e.g. "BTC-USD"
   fixedPrice?: number; // for holdings Yahoo has no quote for
 };
 

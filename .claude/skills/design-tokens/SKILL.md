@@ -69,7 +69,7 @@ the hashes `list_files` gives.
    `design/drafts/project/` can be edited and sent in place (they are under `/home/user`);
    `git checkout` them if the publish is refused.
 4. Download again (above), or, if you sent the drafts in place, `list_files` and check that
-   its hashes equal `sha256sum design/drafts/project/*`. If the `:root{}` block changed, run
+   its hashes equal `sha256sum design/drafts/project/*` (`read_file` with `paths` for the four files gives the same hashes in a much shorter answer). If the `:root{}` block changed, run
    `node scripts/tokens-from-design.mjs design/drafts`. Update `DESIGN.md`.
 
 When an artboard gets taller, change both its `h` in `canvas.json` and the `$preview` height
@@ -77,6 +77,15 @@ in its `data-props`, and check that the frame still clears its neighbours. A `{{
 lookup, never an expression: what varies per item of an `<sc-for>` (first and last row, tone)
 is a class name computed in `renderVals()` (`class="{{ it.row }}"`), and an optional part sits
 in `<sc-if value="{{ it.flag }}">`. The syntax is in `artifact-type/reference/format.md` of the artifact.
+
+To find how much taller an edit makes an artboard without the editor's runtime: build two static
+pages in `/tmp` (old from `git show HEAD:design/drafts/project/X.dc.html`, new from the file), each
+the artboard's `<helmet>` style plus the markup between `</helmet>` and `</x-dc>`, with `@font-face`
+rules for Geist and Geist Mono pointing at the two `*.p.*.woff2` files in `.next/static/media/`,
+and compare the root element's height in Playwright at the frame's width. `<sc-for>` lists do not
+repeat in such a page, so only the difference is meaningful, and only for markup outside them
+(verified 2026-12-12: the chip rows added 38px to the two dashboard artboards and 56px to the sheet).
+When a frame grows, move the frame under it down by the same amount (120px between rows).
 
 Check new colors before publishing: text, muted, up, down and accent need 4.5:1
 on surface, bg and surface-2; series colors 3:1 on surface. The table of

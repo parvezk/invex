@@ -2,7 +2,7 @@
 const BASE = "https://query1.finance.yahoo.com/v8/finance/chart/";
 
 type ChartResult = {
-  meta: { regularMarketPrice: number; chartPreviousClose: number; shortName?: string; longName?: string };
+  meta: { regularMarketPrice: number; chartPreviousClose: number; shortName?: string; longName?: string; instrumentType?: string };
   indicators: { quote: { close?: (number | null)[] }[] };
 };
 
@@ -15,7 +15,8 @@ async function chart(symbol: string, interval: string, range: string): Promise<C
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export type Quote = { name: string; price: number; change: number; changePct: number; day: number[] };
+// kind is Yahoo's instrument type: "EQUITY", "ETF", "CRYPTOCURRENCY", "INDEX", ...
+export type Quote = { name: string; kind?: string; price: number; change: number; changePct: number; day: number[] };
 
 // Latest price, change against the previous close, and today's 5-minute closes for the sparkline.
 export async function getQuote(symbol: string): Promise<Quote> {
@@ -23,6 +24,7 @@ export async function getQuote(symbol: string): Promise<Quote> {
   const change = meta.regularMarketPrice - meta.chartPreviousClose;
   return {
     name: meta.shortName ?? meta.longName ?? symbol,
+    kind: meta.instrumentType,
     price: round(meta.regularMarketPrice),
     change: round(change),
     changePct: round((change / meta.chartPreviousClose) * 100),

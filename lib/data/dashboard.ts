@@ -1,5 +1,5 @@
 // Server-only. Builds the dashboard's A2UI data model from live quotes.
-import { HOLDINGS, INDEXES, WATCHLIST } from "./holdings";
+import { HOLDINGS, INDEXES, WATCHLIST, type Holding } from "./holdings";
 import { getQuote, getYtdPct } from "./yahoo";
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -12,9 +12,16 @@ export async function watchItem(ticker: string) {
   return { ticker, name, price, change, changePct, day };
 }
 
-async function holdingRow(h: (typeof HOLDINGS)[number]) {
-  const { symbol, name, type, assetClass, quantity } = h;
+// What Yahoo calls an instrument, as a holding type. Anything else counts as a stock.
+const TYPE_BY_KIND: Record<string, Holding["type"]> = { ETF: "Stock ETFs", CRYPTOCURRENCY: "Crypto" };
+
+async function holdingRow(h: Holding) {
+  const { symbol, quantity } = h;
   const quote = h.fixedPrice === undefined ? await orNull(getQuote(h.yahoo ?? symbol)) : null;
+  // A line with only ticker, quantity and cost gets the rest from Yahoo (see holdings.ts).
+  const name = h.name ?? quote?.name ?? symbol;
+  const type = h.type ?? TYPE_BY_KIND[quote?.kind ?? ""] ?? "Stocks";
+  const assetClass = h.assetClass ?? (type === "Crypto" ? "Crypto" : "US large cap");
   // No quote: show the holding at what was paid, so totals still add up.
   const price = quote?.price ?? h.fixedPrice ?? h.cost;
   const hasYtd = type === "Stocks" || type === "Stock ETFs";
