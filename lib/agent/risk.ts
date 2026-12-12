@@ -45,7 +45,7 @@ export function riskFigures(holdings: Holding[]) {
 export function riskParams(holdings: Holding[], figures: ReturnType<typeof riskFigures>, model?: string, effort?: string) {
   return {
     model: pick(MODELS, model),
-    max_tokens: 4000,
+    max_tokens: 16000, // 4000 cut off a Fable 5.2 xhigh answer in the evals
     system: RISK_INSTRUCTIONS,
     messages: [
       {

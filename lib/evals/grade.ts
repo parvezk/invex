@@ -69,7 +69,9 @@ function checkView(text: string, c: ViewCase, holdings: Row[], portfolio: Record
     if (!VIEW_COMPONENTS.includes(x.component)) failed.push(`components: unknown type ${x.component}`);
     const children = [...((x.children as string[] | undefined) ?? []), ...(x.child ? [String(x.child)] : [])];
     for (const child of children) if (!byId.has(child)) failed.push(`structure: ${x.id} names missing child ${child}`);
-    if (x.component === "Text" && typeof x.text === "string" && /\d/.test(x.text)) failed.push(`numbers: Text ${x.id} writes a figure`);
+    // A number that the request itself contains ("Top 5") is not a figure.
+    const written = typeof x.text === "string" ? (x.text.match(/\d[\d,.]*/g) ?? []).filter((n) => !c.prompt.includes(n)) : [];
+    if (x.component === "Text" && written.length) failed.push(`numbers: Text ${x.id} writes a figure`);
 
     // Bindings must point at data that exists.
     for (const path of bindings(x)) {
