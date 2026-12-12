@@ -41,11 +41,13 @@ function createProcessor(messages: unknown[]) {
       }
       // Lock the prompt box and show the loader until the reply has finished.
       updateDataModel("/busy", true);
+      let rendered = false;
       try {
         const res = await fetch("/api/view", {
           method: "POST",
           body: JSON.stringify({ prompt, holdings: data.get("/portfolio/holdings") }),
         });
+        if (!res.ok) throw new Error(await res.text());
         // The reply is JSON Lines: apply each A2UI message as soon as its line is complete.
         const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
         let buffer = "";
@@ -54,12 +56,34 @@ function createProcessor(messages: unknown[]) {
           if (done) break;
           const lines = (buffer + value).split("\n");
           buffer = lines.pop()!;
-          for (const line of lines) processor.processMessages(JSON.parse(line));
+          for (const line of lines) {
+            const message = JSON.parse(line);
+            processor.processMessages(message);
+            if (message.updateComponents) rendered = true;
+          }
         }
+      } catch (error) {
+        console.error(error);
       } finally {
+        // No new view arrived: say so in the view instead of leaving the old one with no feedback.
+        if (!rendered) showMessage("Couldn't generate that view. Try again or rephrase.");
         updateDataModel("/busy", false);
       }
     }
+  }
+
+  // Replaces the portfolio view with one line of text.
+  function showMessage(text: string) {
+    processor.processMessages({
+      version: "1.0",
+      updateComponents: {
+        surfaceId: SURFACE_ID,
+        components: [
+          { id: "portfolioView", component: "Column", children: ["genMessage"] },
+          { id: "genMessage", component: "Text", text },
+        ],
+      },
+    } as ProcessableMessagePayload);
   }
 
   processor.processMessages(messages as ProcessableMessagePayload);

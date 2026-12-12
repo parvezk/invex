@@ -5,7 +5,12 @@ import { INSTRUCTIONS } from "@/lib/agent/instructions";
 
 // POST { prompt, holdings } streams A2UI messages as JSON Lines for the portfolio view.
 export async function POST(req: Request) {
+  // Only this app's own page may call the route, and prompts stay short.
+  // Not real auth (a script can fake Origin); Vercel Deployment Protection is the real gate.
+  const origin = req.headers.get("origin");
+  if (!origin || new URL(origin).host !== req.headers.get("host")) return new Response("Forbidden", { status: 403 });
   const { prompt, holdings }: { prompt: string; holdings: Row[] } = await req.json();
+  if (typeof prompt !== "string" || prompt.length > 500) return new Response("Prompt too long", { status: 400 });
 
   // Claude only needs to know what the holdings are, not their numbers.
   const known = holdings.map(({ symbol, name, type, assetClass }) => ({ symbol, name, type, assetClass }));
@@ -21,9 +26,16 @@ export async function POST(req: Request) {
   const body = new ReadableStream({
     async start(controller) {
       // Forward each complete line. A "derive" line becomes a real updateDataModel message.
+      // Lines that aren't JSON, and derives outside /gen/, are dropped.
       const forward = (line: string) => {
         if (!line.trim().startsWith("{")) return;
-        const message = JSON.parse(line);
+        let message;
+        try {
+          message = JSON.parse(line);
+        } catch {
+          return;
+        }
+        if (message.derive && !String(message.derive.path).startsWith("/gen/")) return;
         const out = message.derive
           ? {
               version: "1.0",
