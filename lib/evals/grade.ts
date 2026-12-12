@@ -88,9 +88,8 @@ function checkView(text: string, c: ViewCase, holdings: Row[], portfolio: Record
       const key = path.match(/^\/portfolio\/(\w+)$/)?.[1];
       const list = key === "holdings" ? holdings : key ? portfolio[key] : derived.get(path.replace(/\/rows$/, ""));
       const rows = Array.isArray(list) ? (list as Row[]) : [];
-      for (const field of [x.x, x.y]) {
-        if (rows.length && !rows.some((r) => r[String(field)] !== undefined)) failed.push(`charts: ${x.id} plots ${field}, which its rows lack`);
-      }
+      if (rows.length && !rows.some((r) => r[String(x.x)] !== undefined)) failed.push(`charts: ${x.id} plots ${x.x}, which its rows lack`);
+      if (rows.length && !rows.some((r) => typeof r[String(x.y)] === "number")) failed.push(`charts: ${x.id} plots ${x.y}, which has no numbers in its rows`);
     }
   }
   const types = new Set(components.map((x) => x.component));
@@ -111,7 +110,7 @@ export function gradeRisk(answer: { headline: string; summary: string; findings:
   }
   // Every percentage written must be one of the server's figures.
   const allowed = new Set(figures.map((x) => x.value));
-  const prose = [answer.headline, answer.summary, ...answer.findings.map((f) => f.text)].join(" ");
+  const prose = [answer.headline, answer.summary, ...answer.findings.flatMap((f) => [f.title, f.text])].join(" ");
   for (const pct of prose.match(/\d+(\.\d+)?%/g) ?? []) {
     if (![...allowed].some((v) => v === pct || v.replace(/\.?0+%$/, "%") === pct || String(Math.round(parseFloat(v))) + "%" === pct)) failed.push(`numbers: ${pct} is not a given figure`);
   }
