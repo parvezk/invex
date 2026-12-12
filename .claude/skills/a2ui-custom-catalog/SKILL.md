@@ -113,6 +113,8 @@ return surface ? <A2uiSurface surface={surface} /> : null;
 - There is no conditional rendering in the protocol, so the catalog has `Show` (`value`, `equals`, `child`).
 - A `DynamicBoolean.optional()` prop arrives as `boolean | undefined` and goes straight onto a DOM attribute (`disabled={props.disabled}`). Bound to `/busy` it follows every `updateDataModel` (TextField, Select, Button and Loader, verified in Chromium 2026-12-12).
 - A Row stretches every child (`flex: 1 1 …`). A control that should keep its own width opts out by class: `.row > * > .button, .row > * > .select { flex: none; }`.
+- A Button variant is one class, looked up in the `variants` map in `components/catalog/Button.tsx` (`default`, `primary`, `chip`). A new variant is: the enum in `ButtonApi`, one entry in the map, one rule in the CSS before the `:disabled` rule (so that disabled wins over the variant and its hover).
+- A literal in an action's context (`"context": {"prompt": "Show my ETFs by weight"}`) arrives in `action.context` as that string, the same as a bound value (`prompt.fill`, verified in Chromium 2026-12-12).
 - SVG presentation attributes accept `var(--token)`, so Recharts colors are token references.
 - A binding to a path that does not exist arrives as `undefined` and nothing throws (`/spine/digest/...` before a digest, verified 2026-12-12). List components pass the value through `rowsOf()`, which turns anything that is not an array into `[]`.
 - A component that returns `null` leaves only its `display: contents` host: no box and no gap in a flex parent (Show while hidden, InsightList and SourceLinks when empty).

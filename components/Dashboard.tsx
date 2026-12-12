@@ -32,6 +32,12 @@ function createProcessor(messages: unknown[]) {
         updateDataModel("/watchlist", [...current, item]);
       }
       updateDataModel("/newTicker", "");
+    } else if (action.name === "prompt.fill") {
+      // A sample prompt was clicked: put its text in the prompt box. The user still presses Generate.
+      updateDataModel("/prompt", action.context.prompt);
+    } else if (action.name === "portfolio.reset") {
+      updateDataModel("/prompt", "");
+      processor.processMessages(messages[1] as ProcessableMessagePayload);
     } else if (action.name === "portfolio.prompt") {
       const prompt = String(action.context.prompt ?? "").trim();
       // An empty prompt puts the default view back.

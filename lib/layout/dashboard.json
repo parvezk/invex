@@ -100,10 +100,10 @@
           "id": "portfolioColumn",
           "component": "Column",
           "size": "fill",
-          "children": ["portfolioTitle", "promptRow", "promptStatus", "statRow", "portfolioView"]
+          "children": ["portfolioTitle", "promptRow", "promptSamples", "promptStatus", "statRow", "portfolioView"]
         },
         { "id": "portfolioTitle", "component": "Text", "variant": "title", "text": "Portfolio" },
-        { "id": "promptRow", "component": "Row", "cell": "sm", "children": ["promptField", "modelSelect", "effortSelect", "promptButton"] },
+        { "id": "promptRow", "component": "Row", "cell": "sm", "children": ["promptField", "modelSelect", "effortSelect", "promptButton", "promptReset"] },
         {
           "id": "promptField",
           "component": "TextField",
@@ -145,6 +145,13 @@
           "disabled": { "@path": "/busy" },
           "action": { "event": { "name": "portfolio.prompt", "context": { "prompt": { "@path": "/prompt" } } } }
         },
+        { "id": "promptReset", "component": "Button", "label": "Reset", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "portfolio.reset", "context": {} } } },
+
+        { "id": "promptSamples", "component": "Row", "children": ["promptSample1", "promptSample2", "promptSample3", "promptSample4"] },
+        { "id": "promptSample1", "component": "Button", "variant": "chip", "label": "Show my ETFs by weight", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "Show my ETFs by weight" } } } },
+        { "id": "promptSample2", "component": "Button", "variant": "chip", "label": "Which holdings moved most today?", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "Which holdings moved most today?" } } } },
+        { "id": "promptSample3", "component": "Button", "variant": "chip", "label": "Top 5 holdings by market value", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "Top 5 holdings by market value" } } } },
+        { "id": "promptSample4", "component": "Button", "variant": "chip", "label": "How is my portfolio split by asset class?", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "How is my portfolio split by asset class?" } } } },
 
         { "id": "promptStatus", "component": "Loader", "text": "Generating view…", "active": { "@path": "/busy" } },
         { "id": "statRow", "component": "Row", "cell": "sm", "children": ["statValue", "statDay", "statGain", "statCash"] },
@@ -160,7 +167,7 @@
         {
           "id": "statGain",
           "component": "StatTile",
-          "label": "Total gain/loss",
+          "label": "YTD gain/loss",
           "format": "signedCurrency",
           "value": { "@path": "/portfolio/totalGain" },
           "deltaPct": { "@path": "/portfolio/totalGainPct" }

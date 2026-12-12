@@ -42,7 +42,7 @@ InveX uses this catalog instead of the A2UI basic catalog.
 | StatTile      | label, value, optional delta                                        |
 | Chart         | `{ type: "line" | "bar" | "donut", x, y, series }` over bound data  |
 | Legend        | series names and colors for a Chart                                 |
-| HoldingsTable | symbol + name, price, quantity, P/E, day change, total gain/loss, market value, % of portfolio |
+| HoldingsTable | symbol + name, price, quantity, P/E, day change, YTD gain/loss, market value, % of portfolio |
 | ViewSwitch    | charts / table toggle, writes its value to the data model           |
 
 Plus the few layout and input components needed to arrange them: Row, Column,

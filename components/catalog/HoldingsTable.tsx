@@ -3,7 +3,7 @@ import { HoldingsTableApi } from "@/lib/catalog";
 import { num, pct, qty, rowsOf, signed, tone } from "./format";
 import css from "./catalog.module.css";
 
-const head = ["Symbol", "Price", "Qty", "P/E", "Day change", "Total gain/loss", "Market value", "% of portfolio"];
+const head = ["Symbol", "Price", "Qty", "P/E", "Day change", "YTD gain/loss", "Market value", "% of portfolio"];
 
 export const HoldingsTable = createComponentImplementation(HoldingsTableApi, ({ props }) => (
   <div className={css.scroll}>

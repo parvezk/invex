@@ -14,7 +14,8 @@ const round = (n: number) => Math.round(n * 100) / 100;
 const sum = (rows: Row[], field: string) => rows.reduce((a, r) => a + Number(r[field] ?? 0), 0);
 const totals = (rows: Row[]) => ({
   value: round(sum(rows, "value")),
-  gain: round(sum(rows, "gain")),
+  // No row with a gain (cash only): no gain, rather than a zero.
+  gain: rows.some((r) => r.gain !== undefined) ? round(sum(rows, "gain")) : undefined,
   dayChange: round(sum(rows, "dayChange")),
   weightPct: round(sum(rows, "weightPct")),
 });
@@ -36,7 +37,8 @@ export function derive(holdings: Row[], spec: DeriveSpec) {
   if (spec.sortBy) {
     const field = spec.sortBy;
     const direction = spec.order === "asc" ? 1 : -1;
-    rows = [...rows].sort((a, b) => (Number(a[field]) - Number(b[field])) * direction);
+    // Rows without the field (no gain for cash; no ytdPct for a bond) are left out.
+    rows = rows.filter((r) => r[field] !== undefined).sort((a, b) => (Number(a[field]) - Number(b[field])) * direction);
   }
   return { rows: rows.slice(0, spec.limit ?? rows.length), total };
 }
