@@ -26,6 +26,13 @@ const PRICE: Record<string, { input: number; output: number }> = {
   "claude-fable-5-2": { input: 4, output: 20 },
 };
 
+const parse = (text: string) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined; // truncated or not JSON: counted as a format failure below
+  }
+};
 const short = (model: string) => model.replace("claude-", "").replace(/-/g, "");
 const viewPrompt = (holdings: Row[], prompt: string) =>
   `Holdings:\n${JSON.stringify(holdings.map(({ symbol, name, type, assetClass }) => ({ symbol, name, type, assetClass })))}\n\nRequest: ${prompt}`;
@@ -92,7 +99,7 @@ export async function GET(req: Request) {
       if (r.result.type !== "succeeded" || !r.custom_id.startsWith("view-")) return [];
       const c = VIEW_CASES[Number(r.custom_id.split("-").pop())];
       const text = r.result.message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-      const { failed, components } = gradeView(text, c, holdings);
+      const { failed, components } = gradeView(text, c, holdings, portfolio);
       if (failed.some((f) => f.startsWith("format") || f.startsWith("updateComponents"))) return [];
       // What the bindings read: the derived rows' symbols or group names, and their fields.
       const derives = text.split("\n").flatMap((l) => {
@@ -144,15 +151,15 @@ export async function GET(req: Request) {
       const base = { id: r.custom_id, config, stop: message.stop_reason, inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, cost };
       if (message.stop_reason === "refusal") return { ...base, outcome: "refusal", failed: ["refusal"] };
       if (r.custom_id.startsWith("judge-")) {
-        const verdict = Verdict.safeParse(JSON.parse(text || "{}"));
-        return { ...base, outcome: "judged", prompt: VIEW_CASES[Number(index)]?.prompt, verdict: verdict.success ? verdict.data : null, failed: [] };
+        const verdict = Verdict.safeParse(parse(text));
+        return { ...base, outcome: "judged", prompt: VIEW_CASES[Number(index)]?.prompt, verdict: verdict.success ? verdict.data : null, failed: verdict.success ? [] : ["format: not a verdict"] };
       }
       if (suite === "risk") {
-        const answer = RiskAnswer.safeParse(JSON.parse(text || "{}"));
+        const answer = RiskAnswer.safeParse(parse(text));
         return { ...base, outcome: "graded", failed: answer.success ? gradeRisk(answer.data, figures) : ["format: not the schema"], answer: answer.success ? answer.data : text };
       }
       const c = VIEW_CASES[Number(index)];
-      return { ...base, outcome: "graded", prompt: c.prompt, failed: gradeView(text, c, holdings).failed, output: text };
+      return { ...base, outcome: "graded", prompt: c.prompt, failed: gradeView(text, c, holdings, portfolio).failed, output: text };
     });
 
     // One line per model and effort.

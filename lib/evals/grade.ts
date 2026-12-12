@@ -16,7 +16,7 @@ const bindings = (value: unknown): string[] =>
     : [];
 
 // Grades one Generate-box reply (JSON Lines text) the way /api/view would process it.
-export function gradeView(text: string, c: ViewCase, holdings: Row[]) {
+export function gradeView(text: string, c: ViewCase, holdings: Row[], portfolio: Record<string, unknown> = {}) {
   const failed: string[] = [];
   const lines = text.split("\n").filter((l) => l.trim());
   const messages: Record<string, unknown>[] = [];
@@ -31,15 +31,17 @@ export function gradeView(text: string, c: ViewCase, holdings: Row[]) {
 
   // derive lines: under /gen/, and each one finds rows.
   const derived = new Map<string, Row[]>();
+  const totals = new Map<string, Record<string, unknown>>();
   for (const m of messages.filter((m) => m.derive)) {
     const spec = m.derive as DeriveSpec;
     if (!String(spec.path).startsWith("/gen/")) {
       failed.push(`derive: path ${spec.path} is outside /gen/`);
       continue;
     }
-    const { rows } = derive(holdings, spec);
+    const { rows, total } = derive(holdings, spec);
     if (rows.length === 0) failed.push(`derive: ${spec.path} has no rows`);
     derived.set(spec.path, rows);
+    totals.set(spec.path, total);
   }
 
   const updates = messages.filter((m) => m.updateComponents);
@@ -62,8 +64,13 @@ export function gradeView(text: string, c: ViewCase, holdings: Row[]) {
 
     // Bindings must point at data that exists.
     for (const path of bindings(x)) {
-      const gen = path.match(/^(\/gen\/[^/]+)\/(rows|total\/\w+)$/);
-      const ok = gen ? derived.has(gen[1]) : /^\/portfolio\/|^\/view$/.test(path);
+      const gen = path.match(/^(\/gen\/[^/]+)\/(?:rows|total\/(\w+))$/);
+      const key = path.match(/^\/portfolio\/(\w+)$/)?.[1];
+      const ok = gen
+        ? derived.has(gen[1]) && (!gen[2] || totals.get(gen[1])?.[gen[2]] !== undefined)
+        : key
+          ? portfolio[key] !== undefined
+          : path === "/view";
       if (!ok) failed.push(`bindings: ${x.id} reads ${path}, which nothing writes`);
     }
     // A chart's x and y must be fields of its rows.
