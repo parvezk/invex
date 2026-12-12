@@ -2,15 +2,17 @@
 
 Claude Design artifact: https://claude.ai/artifact/K2uNgqrVmUkAd9oUyhL4SG
 (private to the owner; artboards: Dashboard (charts view), Portfolio column (table view), Component sheet)
-The generating state (disabled input and button, Loader) is on the Component sheet only.
+The generating state (disabled input, select and button, Loader) is on the Component sheet only.
 
 Status: **draft, not approved.** The download is in `design/drafts/project/`.
 When the owner approves it, move it to `design/approved/`; that regenerates
 `app/tokens.css` (see `.claude/skills/design-tokens/SKILL.md`).
 
 `design/drafts/render-check.png` (charts view), `design/drafts/render-check-table.png`
-(table view) and `design/drafts/render-check-busy.png` (a view being generated) are
-screenshots of the app's home page with sample data, not of the design.
+(table view), `design/drafts/render-check-busy.png` (a view being generated) and
+`design/drafts/render-check-select.png` (page top with the model and effort selects) are
+screenshots of the app's home page with sample data, not of the design. The first three
+were taken before the selects were added.
 
 ## Look
 
@@ -31,8 +33,8 @@ Source: the `:root{}` block in the `<helmet>` of `Main.dc.html`. Copy: `app/toke
 | Token | Value | Use |
 | --- | --- | --- |
 | `--color-bg` | `#f3f5f8` | page |
-| `--color-surface` | `#ffffff` | cards, tiles, inputs, table, text on the primary button |
-| `--color-surface-2` | `#e8ecf1` | table head, default button, selected switch segment, disabled input and button |
+| `--color-surface` | `#ffffff` | cards, tiles, inputs, selects, table, text on the primary button |
+| `--color-surface-2` | `#e8ecf1` | table head, default button, selected switch segment, disabled input, select and button |
 | `--color-border` | `#cdd4dd` | every border and axis line |
 | `--color-text` | `#141b24` | text and numbers |
 | `--color-muted` | `#556172` | labels, names, axis ticks, unchanged values |
@@ -76,17 +78,27 @@ boundary. Raise `--color-border` or add a stronger input border if that matters.
 - **HoldingsTable**: sm text, numbers right-aligned mono, head row on surface-2, 1px row lines, symbol (mono) then name (xs muted) in the first column. Missing values show an em dash.
 - **ViewSwitch**: two-segment control, selected segment on surface-2.
 - **TextField / Button**: 32px high, radius-1. Input on surface, default button on surface-2, both with the border. One primary button per group: accent fill, surface-colored label. Focus ring is the browser default. Disabled (either one, primary included): surface-2 fill, border, muted text; the control is natively `disabled`, so it takes no click, focus or Enter.
+- **Select**: a native `<select>` that looks like the TextField: 32px high, radius-1, surface fill, border, sm sans text, the browser's own arrow and option list. As wide as its longest option, never stretched. `label` is the accessible name only (no visible label), so each option says what it is ("Medium effort", not "Medium"). Disabled: the same surface-2 fill, border and muted text as a disabled TextField, at full opacity (Chromium dims a disabled select to 0.7 by default; `.select` puts it back to 1).
 - **Loader**: one line: 12px ring (2px, border color, top quarter in accent, one turn per 0.8s) and sm muted text. `role="status"`; the element stays in the page and is empty and out of the flow while idle, so it takes no room and screen readers announce the text when it appears. With `prefers-reduced-motion: reduce` the ring stands still and the text carries the message.
 - **Card**: surface, border, radius-2, 12px padding, optional sm muted title.
 - Components read tokens only (`var(--…)`), never hex values, and never fetch or keep data.
 
 Do not: add shadows, gradients, emoji, or a third meaning for green/red.
 
+### Prompt row
+
+One Row, in this order: prompt TextField, model Select (Opus 5.5, Fable 5.2), effort
+Select (Low, Medium, High, Extra high, Max effort), primary Generate button. The
+TextField takes the width that is left; the selects and the button keep their own width
+(`flex: none` in a Row), so at 1440px the row is one line with the input at about 70% of it.
+On a narrow screen the Row wraps like any other. The selects write `/model` and
+`/effort`; the next generated view uses them (defaults: Opus 5.5, medium effort).
+
 ### Busy state
 
 While Claude generates a portfolio view the data model has `/busy: true`
 (`components/Dashboard.tsx` sets it when a prompt is sent and clears it when the
-reply ends). The prompt TextField and the Generate button bind `disabled` to it,
+reply ends). The prompt TextField, both Selects and the Generate button bind `disabled` to it,
 and the Loader under the prompt row binds `active` to it and says
 "Generating view…". Greyed controls alone do not say why, so the Loader always
 goes with them. The watchlist controls stay usable. The Loader line pushes the

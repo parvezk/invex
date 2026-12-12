@@ -68,6 +68,16 @@ export const ButtonApi = {
   }),
 };
 
+export const SelectApi = {
+  name: "Select",
+  schema: z.object({
+    value: S.DynamicString, // two-way: bind it to a data-model path
+    label: z.string(), // accessible name
+    options: z.array(z.object({ value: z.string(), label: z.string() })),
+    disabled: S.DynamicBoolean.optional(),
+  }),
+};
+
 // A spinner and a line of text while `active` is true; nothing otherwise.
 export const LoaderApi = {
   name: "Loader",

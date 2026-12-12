@@ -8,7 +8,7 @@
 .row.lg > * > * { flex-basis: 380px; }
 .row > * > .sidebar { flex: 1 1 300px; max-width: 360px; }
 .row > * > .fill { flex: 999 1 560px; }
-.row > * > .button { flex: none; }
+.row > * > .button, .row > * > .select { flex: none; }
 
 .column { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 
@@ -46,6 +46,8 @@
 }
 .input::placeholder { color: var(--color-muted); }
 .mono { font-family: var(--font-mono); }
+/* A select is an .input; Chromium would dim a disabled one to 0.7. */
+.select { opacity: 1; }
 
 .button {
   height: 32px; padding: 0 var(--space-3);

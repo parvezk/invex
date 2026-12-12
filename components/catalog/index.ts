@@ -11,6 +11,7 @@ import { IndexTile } from "./IndexTile";
 import { Legend } from "./Legend";
 import { Loader } from "./Loader";
 import { Row } from "./Row";
+import { Select } from "./Select";
 import { Show } from "./Show";
 import { Sparkline } from "./Sparkline";
 import { StatTile } from "./StatTile";
@@ -20,6 +21,6 @@ import { ViewSwitch } from "./ViewSwitch";
 import { WatchCard } from "./WatchCard";
 
 export const invexCatalog = new Catalog<ReactComponentImplementation>(CATALOG_ID, PROTOCOL_VERSION, [
-  Row, Column, Card, Text, Show, TextField, Button, Loader, ViewSwitch,
+  Row, Column, Card, Text, Show, TextField, Select, Button, Loader, ViewSwitch,
   Sparkline, IndexTile, WatchCard, StatTile, Chart, Legend, HoldingsTable,
 ]);
