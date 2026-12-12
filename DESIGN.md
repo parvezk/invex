@@ -11,7 +11,7 @@ When the owner approves it, move it to `design/approved/`; that regenerates
 `design/drafts/render-check.png` (charts view), `design/drafts/render-check-table.png`
 (table view), `design/drafts/render-check-busy.png` (a view being generated) and
 `design/drafts/render-check-select.png` (page top with the model and effort selects) are
-screenshots of the app's home page with sample data, not of the design. The first three
+screenshots of the app's home page taken with made-up data (since removed), not of the design. The first three
 were taken before the selects were added.
 
 ## Look

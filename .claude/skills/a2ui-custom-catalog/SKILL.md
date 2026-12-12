@@ -7,7 +7,7 @@ description: How custom catalogs work in the A2UI version installed in this repo
 
 Verified on 2026-12-11 against `@a2ui/react` 0.17.0, `@a2ui/web_core` 0.17.0,
 `zod` 3.25, React 19.3, Next 16.5, by building the catalog and rendering
-`lib/sample/dashboard.json` in headless Chromium. Sources: the two packages'
+the home page layout in headless Chromium. Sources: the two packages'
 READMEs and `.d.ts` files in `node_modules`.
 
 ## Version
@@ -32,7 +32,7 @@ import { CommonSchemas } from "@a2ui/web_core/v1_0"; // schema building blocks f
 - `components/catalog/Xxx.tsx`: `createComponentImplementation(XxxApi, ({ props, buildChild }) => …)`.
 - `components/catalog/index.ts`: `invexCatalog = new Catalog<ReactComponentImplementation>(CATALOG_ID, "1.0", [ …implementations ])`.
 - `components/Dashboard.tsx`: the processor, the action handler and `<A2uiSurface>`.
-- `lib/sample/dashboard.json`: the message sequence the home page renders.
+- `lib/layout/dashboard.json`: the layout messages (createSurface, updateComponents) the home page renders; data always comes from live quotes, never a fixture.
 
 ## Schema building blocks (`CommonSchemas`)
 
