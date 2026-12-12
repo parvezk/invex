@@ -3,6 +3,7 @@ import { streamText } from "ai";
 import { derive, type Row } from "@/lib/agent/derive";
 import { INSTRUCTIONS } from "@/lib/agent/instructions";
 import { EFFORTS, MODELS, pick } from "@/lib/agent/models";
+import { aiTelemetry } from "@/lib/tracing";
 
 
 // POST { prompt, holdings, model, effort } streams A2UI messages as JSON Lines for the portfolio view.
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
     prompt: `Holdings:\n${JSON.stringify(known)}\n\nRequest: ${prompt}`,
     providerOptions: { anthropic: { effort: pick(EFFORTS, effort) } },
     onError: ({ error }) => console.error(error),
+    telemetry: aiTelemetry("Generate view"),
   });
 
   const encoder = new TextEncoder();
