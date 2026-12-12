@@ -54,6 +54,19 @@
   font-family: var(--font-sans); font-size: var(--font-size-sm);
 }
 .primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-surface); font-weight: 600; }
+.input:disabled, .button:disabled { background: var(--color-surface-2); border-color: var(--color-border); color: var(--color-muted); }
+
+.loader { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-muted); }
+/* Idle: out of the flow, so the empty element adds no gap to its Column. */
+.loader:empty { position: absolute; }
+.spinner {
+  flex: none; width: 12px; height: 12px;
+  border: 2px solid var(--color-border); border-top-color: var(--color-accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
 .icon { flex: none; width: 24px; height: 24px; padding: 0; background: none; border: 0; color: var(--color-muted); }
 
 .switch {

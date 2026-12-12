@@ -8,6 +8,7 @@ export const TextField = createComponentImplementation(TextFieldApi, ({ props })
     aria-label={props.label}
     placeholder={props.label}
     value={props.value ?? ""}
+    disabled={props.disabled}
     onChange={(e) => props.setValue(e.target.value)}
     onKeyDown={(e) => {
       if (e.key === "Enter") props.submit?.();

@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     model: anthropic("claude-opus-5-5"),
     instructions: INSTRUCTIONS,
     prompt: `Holdings:\n${JSON.stringify(known)}\n\nRequest: ${prompt}`,
-    providerOptions: { anthropic: { effort: "low" } },
+    providerOptions: { anthropic: { effort: "medium" } },
     onError: ({ error }) => console.error(error),
   });
 

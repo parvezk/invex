@@ -111,6 +111,7 @@ return surface ? <A2uiSurface surface={surface} /> : null;
 - Every component renders inside a host element `<a2ui-react-<name> style="display: contents">`. A container's layout children are therefore its grandchildren: see the `.row > * > *` rules in `components/catalog/catalog.module.css`.
 - The surface is loaded with `next/dynamic` and `ssr: false` (`components/DashboardLoader.tsx`). Recharts needs the DOM; whether `@a2ui/react` 0.17 renders on the server was not tested (0.16.1 fixed the `HTMLElement is not defined` import error).
 - There is no conditional rendering in the protocol, so the catalog has `Show` (`value`, `equals`, `child`).
+- A `DynamicBoolean.optional()` prop arrives as `boolean | undefined` and goes straight onto a DOM attribute (`disabled={props.disabled}`). Bound to `/busy` it follows every `updateDataModel` (TextField, Button and Loader, verified in Chromium 2026-12-12).
 - SVG presentation attributes accept `var(--token)`, so Recharts colors are token references.
 - Not tried: catalog functions (`createFunctionImplementation`), `checks` validation, `Catalog.toJson()` (a JSON document of the catalog, likely useful for the system prompt), `allowedParents`/`allowedChildren`, what an invalid message does (the processor validates strictly by default and has `processMessagesWithErrors`).
 

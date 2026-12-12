@@ -2,13 +2,15 @@
 
 Claude Design artifact: https://claude.ai/artifact/K2uNgqrVmUkAd9oUyhL4SG
 (private to the owner; artboards: Dashboard (charts view), Portfolio column (table view), Component sheet)
+The generating state (disabled input and button, Loader) is on the Component sheet only.
 
 Status: **draft, not approved.** The download is in `design/drafts/project/`.
 When the owner approves it, move it to `design/approved/`; that regenerates
 `app/tokens.css` (see `.claude/skills/design-tokens/SKILL.md`).
 
-`design/drafts/render-check.png` (charts view) and `design/drafts/render-check-table.png`
-(table view) are screenshots of the app's home page with sample data, not of the design.
+`design/drafts/render-check.png` (charts view), `design/drafts/render-check-table.png`
+(table view) and `design/drafts/render-check-busy.png` (a view being generated) are
+screenshots of the app's home page with sample data, not of the design.
 
 ## Look
 
@@ -30,12 +32,12 @@ Source: the `:root{}` block in the `<helmet>` of `Main.dc.html`. Copy: `app/toke
 | --- | --- | --- |
 | `--color-bg` | `#f3f5f8` | page |
 | `--color-surface` | `#ffffff` | cards, tiles, inputs, table, text on the primary button |
-| `--color-surface-2` | `#e8ecf1` | table head, default button, selected switch segment |
+| `--color-surface-2` | `#e8ecf1` | table head, default button, selected switch segment, disabled input and button |
 | `--color-border` | `#cdd4dd` | every border and axis line |
 | `--color-text` | `#141b24` | text and numbers |
 | `--color-muted` | `#556172` | labels, names, axis ticks, unchanged values |
 | `--color-up` / `--color-down` | `#087443` / `#c2283f` | positive / negative change |
-| `--color-accent` | `#1f5bd0` | primary button |
+| `--color-accent` | `#1f5bd0` | primary button, Loader spinner arc |
 | `--color-series-1` … `-6` | `#2563d9 #c27803 #0b877d #7b4fd3 #d2552a #7d8a9c` | chart series and legend swatches, in data order |
 | `--font-sans` | Geist | labels, copy |
 | `--font-mono` | Geist Mono | numbers, tickers |
@@ -73,11 +75,22 @@ boundary. Raise `--color-border` or add a stronger input border if that matters.
 - **Legend**: 8px square swatch, name, optional % (mono muted). Same row order as its Chart so the colors match.
 - **HoldingsTable**: sm text, numbers right-aligned mono, head row on surface-2, 1px row lines, symbol (mono) then name (xs muted) in the first column. Missing values show an em dash.
 - **ViewSwitch**: two-segment control, selected segment on surface-2.
-- **TextField / Button**: 32px high, radius-1. Input on surface, default button on surface-2, both with the border. One primary button per group: accent fill, surface-colored label. Focus ring is the browser default.
+- **TextField / Button**: 32px high, radius-1. Input on surface, default button on surface-2, both with the border. One primary button per group: accent fill, surface-colored label. Focus ring is the browser default. Disabled (either one, primary included): surface-2 fill, border, muted text; the control is natively `disabled`, so it takes no click, focus or Enter.
+- **Loader**: one line: 12px ring (2px, border color, top quarter in accent, one turn per 0.8s) and sm muted text. `role="status"`; the element stays in the page and is empty and out of the flow while idle, so it takes no room and screen readers announce the text when it appears. With `prefers-reduced-motion: reduce` the ring stands still and the text carries the message.
 - **Card**: surface, border, radius-2, 12px padding, optional sm muted title.
 - Components read tokens only (`var(--…)`), never hex values, and never fetch or keep data.
 
 Do not: add shadows, gradients, emoji, or a third meaning for green/red.
+
+### Busy state
+
+While Claude generates a portfolio view the data model has `/busy: true`
+(`components/Dashboard.tsx` sets it when a prompt is sent and clears it when the
+reply ends). The prompt TextField and the Generate button bind `disabled` to it,
+and the Loader under the prompt row binds `active` to it and says
+"Generating view…". Greyed controls alone do not say why, so the Loader always
+goes with them. The watchlist controls stay usable. The Loader line pushes the
+stat tiles down by its height plus one column gap (29px) and gives it back when done.
 
 ## Chart library
 
@@ -92,5 +105,6 @@ charts read the tokens directly.
 - Bars have a value axis instead of a value label on each bar; the asset-weight bars follow the holdings order instead of sorting by weight.
 - The stat tile for cash has no "% of portfolio" line, and the table has no totals row.
 - The date line in the page header is not rendered.
-- The app has a status line (`promptStatus` Text) between the prompt row and the stat tiles; the draft has none.
+- While a view is generating, the app shows the Loader line (`promptStatus`) between the prompt row and the stat tiles. The dashboard artboards show the idle state only; the generating state is drawn on the Component sheet.
+- The Loader ring turns in the app and is drawn still in the design.
 - Chart axis lines use `--color-border`; the draft draws them in muted at 40% opacity (about the same grey).

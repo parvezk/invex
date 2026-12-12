@@ -54,6 +54,7 @@ export const TextFieldApi = {
     label: z.string(), // placeholder and accessible name
     mono: z.boolean().optional(),
     submit: S.Action.optional(), // runs on Enter
+    disabled: S.DynamicBoolean.optional(),
   }),
 };
 
@@ -63,7 +64,14 @@ export const ButtonApi = {
     label: S.DynamicString,
     action: S.Action,
     variant: z.enum(["default", "primary"]).optional(),
+    disabled: S.DynamicBoolean.optional(),
   }),
+};
+
+// A spinner and a line of text while `active` is true; nothing otherwise.
+export const LoaderApi = {
+  name: "Loader",
+  schema: z.object({ text: S.DynamicString, active: S.DynamicBoolean }),
 };
 
 export const ViewSwitchApi = {

@@ -39,7 +39,8 @@ function createProcessor(messages: unknown[]) {
         processor.processMessages(messages[1] as ProcessableMessagePayload);
         return;
       }
-      updateDataModel("/status", "Generating view…");
+      // Lock the prompt box and show the loader until the reply has finished.
+      updateDataModel("/busy", true);
       try {
         const res = await fetch("/api/view", {
           method: "POST",
@@ -56,7 +57,7 @@ function createProcessor(messages: unknown[]) {
           for (const line of lines) processor.processMessages(JSON.parse(line));
         }
       } finally {
-        updateDataModel("/status", "");
+        updateDataModel("/busy", false);
       }
     }
   }

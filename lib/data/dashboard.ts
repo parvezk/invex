@@ -56,7 +56,7 @@ export async function buildDataModel() {
     view: "charts",
     newTicker: "",
     prompt: "",
-    status: "",
+    busy: false,
     summary: `The ${indexes.map(moved).join(", the ")}.`,
     indexes,
     watchlist,
