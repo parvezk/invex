@@ -150,7 +150,7 @@
         { "id": "promptSamples", "component": "Row", "children": ["promptSample1", "promptSample2", "promptSample3", "promptSample4"] },
         { "id": "promptSample1", "component": "Button", "variant": "chip", "label": "Show my ETFs by weight", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "Show my ETFs by weight" } } } },
         { "id": "promptSample2", "component": "Button", "variant": "chip", "label": "Which holdings moved most today?", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "Which holdings moved most today?" } } } },
-        { "id": "promptSample3", "component": "Button", "variant": "chip", "label": "Top 5 holdings by total gain", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "Top 5 holdings by total gain" } } } },
+        { "id": "promptSample3", "component": "Button", "variant": "chip", "label": "Top 5 holdings by market value", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "Top 5 holdings by market value" } } } },
         { "id": "promptSample4", "component": "Button", "variant": "chip", "label": "How is my portfolio split by asset class?", "disabled": { "@path": "/busy" }, "action": { "event": { "name": "prompt.fill", "context": { "prompt": "How is my portfolio split by asset class?" } } } },
 
         { "id": "promptStatus", "component": "Loader", "text": "Generating view…", "active": { "@path": "/busy" } },

@@ -17,12 +17,12 @@ const TYPE_BY_KIND: Record<string, Holding["type"]> = { ETF: "Stock ETFs", CRYPT
 
 async function holdingRow(h: Holding) {
   const { symbol, quantity } = h;
-  const quote = h.fixedPrice === undefined ? await orNull(getQuote(h.yahoo ?? symbol)) : null;
+  const quote = h.fixedPrice === undefined ? await orNull(getQuote(symbol)) : null;
   // A line with only ticker, quantity and cost gets the rest from Yahoo (see holdings.ts).
   const name = h.name ?? quote?.name ?? symbol;
   const type = h.type ?? TYPE_BY_KIND[quote?.kind ?? ""] ?? "Stocks";
   const assetClass = h.assetClass ?? (type === "Crypto" ? "Crypto" : "US large cap");
-  // No quote: show the holding at what was paid, so totals still add up.
+  // No quote: show the holding at what was paid (zero when no cost is given), so totals still add up.
   const price = quote?.price ?? h.fixedPrice ?? h.cost ?? 0;
   const hasYtd = type === "Stocks" || type === "Stock ETFs";
   return {
@@ -49,9 +49,9 @@ export async function buildDataModel() {
   });
 
   const totalValue = sum(rows.map((r) => r.value));
-  // Gain and its percentage count only the holdings that have a cost.
-  const totalGain = sum(rows.map((r) => r.gain ?? 0));
-  const totalCost = sum(rows.map((r) => (r.gain === undefined ? 0 : r.value - r.gain)));
+  // Gain and its percentage count only the holdings that have a cost. No costs at all: no total.
+  const gains = rows.flatMap((r) => (r.gain === undefined ? [] : [{ gain: r.gain, cost: r.value - r.gain }]));
+  const totalGain = gains.length ? sum(gains.map((g) => g.gain)) : undefined;
   const dayChange = sum(rows.map((r) => r.dayChange));
   const holdings = rows.map((r) => ({ ...r, weightPct: round((r.value / totalValue) * 100) }));
 
@@ -80,8 +80,8 @@ export async function buildDataModel() {
       totalValue: round(totalValue),
       dayChange: round(dayChange),
       dayChangePct: round((dayChange / (totalValue - dayChange)) * 100),
-      totalGain: round(totalGain),
-      totalGainPct: round((totalGain / totalCost) * 100),
+      totalGain: totalGain === undefined ? undefined : round(totalGain),
+      totalGainPct: totalGain === undefined ? undefined : round((totalGain / sum(gains.map((g) => g.cost))) * 100),
       cash: holdings.find((h) => h.type === "Cash")?.value ?? 0,
       holdings,
       byType: share("type"),

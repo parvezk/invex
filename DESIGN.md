@@ -16,7 +16,8 @@ were taken before the selects were added, and all four before the AI insights ca
 `design/drafts/render-check-insights.png` is the whole page with the AI insights card ready
 (taken in a test with made-up data and a stand-in Spine reply; neither is in the repo).
 `design/drafts/render-check-prompts.png` is the page top with the sample prompt chips and the Reset
-button (2026-12-12, same kind of test data, not in the repo).
+button (2026-12-12, same kind of test data, not in the repo). It predates the rewording of the
+third chip and still shows "Top 5 holdings by total gain".
 
 ## Look
 
@@ -76,7 +77,7 @@ boundary. Raise `--color-border` or add a stronger input border if that matters.
 - **IndexTile**: label (xs, uppercase, muted), points (lg mono), change line (sm mono, colored, arrow + signed points + signed %), 36px sparkline.
 - **WatchCard**: one row: ticker (mono) over name (xs muted, ellipsis), 72x28 sparkline, price over change (right-aligned mono), remove button.
 - **Sparkline**: area, 1.5px line, 16% fill, no axes. Green if the last value is at or above the first, red otherwise.
-- **StatTile**: label, value (lg mono), optional delta % (xs mono, colored by sign).
+- **StatTile**: label, value (lg mono), optional delta % (xs mono, colored by sign). A missing value shows an em dash and no delta line (Total gain/loss while no holding has a `cost`).
 - **Chart**: no gridlines, no tooltip, no animation. Axis ticks 10px mono muted. Series take `--color-series-N` in order; a bar chart with `color: "sign"` uses up/down instead. Donut: ring only, names and values go in a Legend under it.
 - **Legend**: 8px square swatch, name, optional % (mono muted). Same row order as its Chart so the colors match.
 - **HoldingsTable**: sm text, numbers right-aligned mono, head row on surface-2, 1px row lines, symbol (mono) then name (xs muted) in the first column. Missing values show an em dash.
@@ -107,11 +108,14 @@ Generate stays the one primary button of the group.
 ### Sample prompts
 
 A Row of four chips directly under the prompt row: "Show my ETFs by weight", "Which holdings
-moved most today?", "Top 5 holdings by total gain", "How is my portfolio split by asset class?".
+moved most today?", "Top 5 holdings by market value", "How is my portfolio split by asset class?".
 Clicking one writes its text to `/prompt`, so it shows in the prompt TextField; nothing is sent
-until the user presses Generate. At 1440px the four are one line (841px of the 1095px column);
-they wrap to two lines in a window narrower than about 1190px and to one chip per line on a phone. The chips
+until the user presses Generate. At 1440px the four are one line (861px of the 1095px column);
+they wrap to two lines in a window narrower than about 1205px and to one chip per line on a phone. The chips
 add 38px (26px and one column gap) above the stat tiles.
+The 861px and 1205px are for the reworded third chip and were not measured in the app: 861px is
+from a static page with the four labels in the chip's font, padding and gap (the same page gives
+the 841px the app measured for the old labels), and 1205px is calculated from it and the Row's flex rules.
 
 ### Busy state
 
@@ -163,4 +167,5 @@ charts read the tokens directly.
 - The draft puts 8px between the controls of the prompt row and between the sample chips; the app's Row has one gap, 12px.
 - The Component sheet draws a hovered chip next to the enabled and disabled ones; in the app that is the `:hover` state.
 - The draft gives the two full-width cards (market summary, AI insights) an xs uppercase title and 16px side padding; the app's Card has the sm muted title and 12px padding everywhere.
+- The draft shows the design with example numbers, not live data: it keeps a filled Total gain/loss tile and column and the symbol "BTC". In the app both gains are dashes until a holding has a `cost`, the symbol is "BTC-USD", and names are Yahoo's.
 - The digest in the draft is sample copy that fits the dashboard's sample numbers, with a true minus sign; the app shows what Spine returns, and its meta strings come with a hyphen.
