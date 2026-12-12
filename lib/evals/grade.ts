@@ -17,6 +17,15 @@ const bindings = (value: unknown): string[] =>
 
 // Grades one Generate-box reply (JSON Lines text) the way /api/view would process it.
 export function gradeView(text: string, c: ViewCase, holdings: Row[], portfolio: Record<string, unknown> = {}) {
+  try {
+    return checkView(text, c, holdings, portfolio);
+  } catch {
+    // Valid JSON in the wrong shape (a null line, components that aren't a list...): a failed run.
+    return { failed: ["format: unexpected structure"], components: [] as Component[] };
+  }
+}
+
+function checkView(text: string, c: ViewCase, holdings: Row[], portfolio: Record<string, unknown>) {
   const failed: string[] = [];
   const lines = text.split("\n").filter((l) => l.trim());
   const messages: Record<string, unknown>[] = [];
@@ -76,7 +85,9 @@ export function gradeView(text: string, c: ViewCase, holdings: Row[], portfolio:
     // A chart's x and y must be fields of its rows.
     if (x.component === "Chart") {
       const path = bindings(x.data)[0] ?? "";
-      const rows = path === "/portfolio/holdings" ? holdings : (derived.get(path.replace(/\/rows$/, "")) ?? []);
+      const key = path.match(/^\/portfolio\/(\w+)$/)?.[1];
+      const list = key === "holdings" ? holdings : key ? portfolio[key] : derived.get(path.replace(/\/rows$/, ""));
+      const rows = Array.isArray(list) ? (list as Row[]) : [];
       for (const field of [x.x, x.y]) {
         if (rows.length && !rows.some((r) => r[String(field)] !== undefined)) failed.push(`charts: ${x.id} plots ${field}, which its rows lack`);
       }
