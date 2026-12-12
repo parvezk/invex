@@ -1,7 +1,6 @@
 ---
 name: catalog-design-agent
 description: Owns the InveX custom A2UI catalog and its design system (catalog schema, React components, design tokens, DESIGN.md, Claude Design artifacts, and the skills and hooks that support them). Use for any change to how a catalog component is defined or looks.
-tools: Read, Write, Edit, Glob, Grep, Bash
 skills:
   - a2ui-custom-catalog
   - design-tokens
@@ -46,8 +45,25 @@ InveX uses this catalog instead of the A2UI basic catalog.
 | HoldingsTable | symbol + name, price, quantity, P/E, day change, total gain/loss, market value, % of portfolio |
 | ViewSwitch    | charts / table toggle, writes its value to the data model           |
 
-Plus the few layout containers needed to arrange them (row, column, card,
-text). Keep that list as short as the dashboard allows.
+Plus the few layout and input components needed to arrange them: Row, Column,
+Card, Text, Show (renders its child while a bound value equals a literal),
+TextField, Button. Keep that list as short as the dashboard allows.
+
+## Design first, in Claude Design
+
+Design work starts in Claude Design, not in code.
+
+1. Create or update the InveX design in Claude Design (the Design artifact
+   type of the Claude artifacts connector). It shows the full dashboard and
+   one sheet with every catalog component.
+2. Download the design's files into `design/drafts/` and record the artifact
+   link at the top of `DESIGN.md`.
+3. Build tokens and components from that download, never from memory.
+4. When the owner approves the design, move the download to
+   `design/approved/`. That triggers the approval hook below.
+
+If the Claude Design tools are not available in your session, stop and say
+so. Do not invent a design in code.
 
 ## Approval hook
 
