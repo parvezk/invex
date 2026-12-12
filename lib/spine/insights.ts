@@ -62,6 +62,20 @@ export function toInsights(d: Digest) {
       text: e.whyItMatters,
       sources: sources(e.sourceIds),
     })),
+    risks: [] as Insight[],
     note: [`As of ${d.session}.`, ...d.caveats, d.disclaimer].join(" "),
+  };
+}
+
+type Insight = { heading: string; meta?: string; tone?: string; text: string; sources: { title: string; publisher: string; url: string }[] };
+export type Insights = ReturnType<typeof toInsights>;
+
+// The panels under the headline: only those with something in them are shown.
+const PANELS = { drivers: "driversCard", movers: "moversCard", holdings: "holdingsCard", events: "eventsCard", risks: "riskCard" } as const;
+export function panelsMessage(insights: Insights) {
+  const children = Object.entries(PANELS).flatMap(([key, id]) => (insights[key as keyof typeof PANELS].length ? [id] : []));
+  return {
+    version: "1.0",
+    updateComponents: { surfaceId: "dashboard", components: [{ id: "insightsGrid", component: "Row", cell: "lg", children }] },
   };
 }

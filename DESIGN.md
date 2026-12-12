@@ -3,6 +3,7 @@
 Claude Design artifact: https://claude.ai/artifact/K2uNgqrVmUkAd9oUyhL4SG
 (private to the owner; artboards: Dashboard (charts view, with the AI insights card in its ready state), Portfolio column (table view), Component sheet)
 The generating state (disabled input, select, button and chip, Loader) is on the Component sheet only. The idle, loading and error states of the AI insights card are not drawn; they are described under "AI insights".
+The draft's AI insights card still has the single "Get insights" button; the app's button row is described under "AI insights".
 
 Status: **draft, not approved.** The download is in `design/drafts/project/`.
 When the owner approves it, move it to `design/approved/`; that regenerates
@@ -131,22 +132,41 @@ stat tiles down by its height plus one column gap (29px) and gives it back when 
 ### AI insights
 
 A Card titled "AI insights" between the market summary and the watchlist/portfolio row.
-Spine (a Claude Managed Agent) researches the holdings and writes a digest; `/api/spine`
-streams it into the data model at `/spine` = `{ busy, state, status, digest? }`.
+`/api/spine` streams each answer into the data model at `/spine` = `{ busy, state, status, symbol, digest? }`.
+
+One Row of controls, default style, in this order:
+
+| Control | Asks |
+| --- | --- |
+| "Get insights" | Spine (a Claude Managed Agent): the full digest. |
+| "Coming up" | Spine: events in the next 14 days. |
+| Select "Holding" | Writes `/spine/symbol`; the options are the holdings except cash, filled by the server. |
+| "About this holding" | Spine: a deep dive on the selected ticker. |
+| "Risk check" | A plain Claude call on the numbers on screen, no web search; back in seconds. |
+
+Then the Loader. All five controls bind `disabled` to `/spine/busy`.
 
 | State (`/spine/state`) | The card shows |
 | --- | --- |
-| `idle` | The title and a "Get insights" button (default style). 83px high. |
-| `loading` | The button disabled, and beside it the Loader with what Spine is doing: "Starting Spine…", then lines like "Searching: …" and "Reading www.reuters.com". A digest from an earlier run is gone. |
-| `ready` | The button enabled again. Under it: the headline (Text `title`), the market backdrop paragraph, its SourceLinks line, four panels in a Row (`lg`), then the note (Text `note`). |
-| `error` | The button enabled again and one line of body text: "Spine could not finish the digest. Try again." No color: red means down. |
+| `idle` | The title and the control row. |
+| `loading` | The five controls disabled, and the Loader with what is being done: "Starting Spine…", then lines like "Searching: …" and "Reading www.reuters.com". An earlier answer is gone. |
+| `ready` | The controls enabled again. Under them, one results area for all four requests: the headline (Text `title`), the paragraph, its SourceLinks line, a Row (`lg`) of panels, then the note (Text `note`). A part the answer leaves out renders nothing. |
+| `error` | The controls enabled again and one line of body text: "Couldn't get those insights. Try again." No color: red means down. |
 
-The four panels are Cards inside the card, each with one InsightList: "What moved your
-portfolio" (meta: dollar contribution and day change, colored), "Biggest movers" (meta: day
-change, colored), "About your holdings" (no meta), "Coming up" (heading starts with the date,
-meta: the affected tickers, muted). At 1440px they sit two per line, 685px each; in a window
-narrower than about 830px, one per line. Every claim that has a source ends with its source links;
-an item without sources has no link line.
+The panels are Cards inside the card, each with one InsightList. With each answer the server
+sends an `updateComponents` for `insightsGrid` that lists only the panels that have items, so
+"Coming up" shows only the Coming up panel and "Risk check" only the Risk check panel.
+
+| Panel | Items (meta) |
+| --- | --- |
+| "What moved your portfolio" | dollar contribution and day change, colored |
+| "Biggest movers" | day change, colored |
+| "About your holdings" | no meta |
+| "Coming up" | heading starts with the date; the affected tickers, muted |
+| "Risk check" (`riskCard`, `/spine/digest/risks`) | optional percentage computed by the server; no sources |
+
+At 1440px panels sit two per line, 685px each; in a window narrower than about 830px, one per
+line. Every claim that has a source ends with its source links; an item without sources has no link line.
 
 ## Chart library
 

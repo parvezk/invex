@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { toInsights } from "@/lib/spine/insights";
+import { panelsMessage, toInsights } from "@/lib/spine/insights";
 
 // A digest takes a few minutes: Spine searches the web before it answers.
 export const maxDuration = 300;
@@ -16,8 +16,9 @@ function describe(name: string, input: Record<string, unknown>) {
   return "Working through the numbers";
 }
 
-// POST { holdings } runs one Spine session (a Claude Managed Agent) and streams
-// A2UI data-model updates as JSON Lines: status lines while it works, then the digest.
+// POST { holdings, request, symbol } runs one Spine session (a Claude Managed Agent) and streams
+// A2UI messages as JSON Lines: status lines while it works, then the result.
+// request: "digest" (whole portfolio), "events" (next 14 days) or "asset" (one holding, named by symbol).
 export async function POST(req: Request) {
   // Same gate as /api/view: only this app's own page may call the route.
   const origin = req.headers.get("origin");
@@ -26,11 +27,14 @@ export async function POST(req: Request) {
   if (!SPINE_AGENT_ID || !SPINE_ENVIRONMENT_ID) {
     return new Response("Spine is not set up: add SPINE_AGENT_ID and SPINE_ENVIRONMENT_ID.", { status: 500 });
   }
-  const { holdings }: { holdings: Holding[] } = await req.json();
+  const { holdings, request, symbol }: { holdings: Holding[]; request?: string; symbol?: string } = await req.json();
+  const kind = request === "events" || request === "asset" ? request : "digest";
+  if (kind === "asset" && !holdings.some((h) => h.symbol === symbol)) return new Response("Unknown holding", { status: 400 });
 
   // Spine's input: the holdings, plus the prices already on screen so its numbers match the dashboard.
   const input = {
-    request: "digest",
+    request: kind,
+    ...(kind === "asset" ? { symbol } : {}),
     holdings: holdings.map((h) => ({
       symbol: h.symbol, name: h.name, type: h.type, assetClass: h.assetClass,
       quantity: h.quantity, costBasisPerUnit: null, // the app keeps no cost basis
@@ -42,7 +46,7 @@ export async function POST(req: Request) {
   const session = await client.beta.sessions.create({
     agent: SPINE_AGENT_ID,
     environment_id: SPINE_ENVIRONMENT_ID,
-    // Hard stop for one digest: $3.00.
+    // Hard stop for one session: $3.00.
     budget: { type: "limit", max_list_cost: { amount: "300", currency: "USD" } },
   });
   // Open the stream first, then send: the stream only carries events from the moment it opens.
@@ -54,10 +58,9 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const body = new ReadableStream({
     async start(controller) {
+      const send = (message: unknown) => controller.enqueue(encoder.encode(JSON.stringify(message) + "\n"));
       const update = (path: string, value: unknown) =>
-        controller.enqueue(
-          encoder.encode(JSON.stringify({ version: "1.0", updateDataModel: { surfaceId: "dashboard", path, value } }) + "\n"),
-        );
+        send({ version: "1.0", updateDataModel: { surfaceId: "dashboard", path, value } });
 
       let answer = "";
       for await (const event of stream) {
@@ -70,14 +73,16 @@ export async function POST(req: Request) {
             });
           }
         }
-        // Spine's last message is the digest.
+        // Spine's last message is the result.
         if (event.type === "agent.message") answer = event.content.map((b) => (b.type === "text" ? b.text : "")).join("");
         if (event.type === "session.status_terminated") break;
         if (event.type === "session.status_idle" && event.stop_reason.type !== "requires_action") break;
       }
 
       try {
-        update("/spine/digest", toInsights(JSON.parse(answer)));
+        const insights = toInsights(JSON.parse(answer));
+        update("/spine/digest", insights);
+        send(panelsMessage(insights));
         update("/spine/state", "ready");
       } catch (error) {
         console.error(error, answer);

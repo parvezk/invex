@@ -2,11 +2,8 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { streamText } from "ai";
 import { derive, type Row } from "@/lib/agent/derive";
 import { INSTRUCTIONS } from "@/lib/agent/instructions";
+import { EFFORTS, MODELS, pick } from "@/lib/agent/models";
 
-// What the model and effort switches next to the prompt box may ask for. The first of each is the default.
-const MODELS = ["claude-opus-5-5", "claude-fable-5-2"] as const;
-const EFFORTS = ["medium", "low", "high", "xhigh", "max"] as const;
-const pick = <T extends string>(allowed: readonly T[], value: unknown) => allowed.find((a) => a === value) ?? allowed[0];
 
 // POST { prompt, holdings, model, effort } streams A2UI messages as JSON Lines for the portfolio view.
 export async function POST(req: Request) {
