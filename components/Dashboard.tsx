@@ -37,12 +37,12 @@ function createProcessor(messages: unknown[]) {
       updateDataModel("/prompt", action.context.prompt);
     } else if (action.name === "portfolio.reset") {
       updateDataModel("/prompt", "");
-      processor.processMessages(messages[1] as ProcessableMessagePayload);
+      resetView();
     } else if (action.name === "portfolio.prompt") {
       const prompt = String(action.context.prompt ?? "").trim();
       // An empty prompt puts the default view back.
       if (!prompt) {
-        processor.processMessages(messages[1] as ProcessableMessagePayload);
+        resetView();
         return;
       }
       // Lock the prompt box and show the loader until the reply has finished.
@@ -98,6 +98,14 @@ function createProcessor(messages: unknown[]) {
         updateDataModel("/spine/busy", false);
       }
     }
+  }
+
+  // Puts the default portfolio view back by replaying the layout, except the insights panel row:
+  // the last insights result chose which panels it shows.
+  function resetView() {
+    const layout = messages[1] as { updateComponents: { components: { id: string }[] } };
+    const components = layout.updateComponents.components.filter((c) => c.id !== "insightsGrid");
+    processor.processMessages({ ...layout, updateComponents: { ...layout.updateComponents, components } } as ProcessableMessagePayload);
   }
 
   // A reply is JSON Lines: apply each A2UI message as soon as its line is complete.
