@@ -4,6 +4,8 @@ import { getQuote, getYtdPct } from "./yahoo";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
+// A failed Yahoo call (429, unknown symbol) becomes null instead of failing the whole page.
+const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 
 export async function watchItem(ticker: string) {
   const { name, price, change, changePct, day } = await getQuote(ticker);
@@ -12,8 +14,9 @@ export async function watchItem(ticker: string) {
 
 async function holdingRow(h: (typeof HOLDINGS)[number]) {
   const { symbol, name, type, assetClass, quantity } = h;
-  const quote = h.fixedPrice === undefined ? await getQuote(h.yahoo ?? symbol) : null;
-  const price = quote?.price ?? h.fixedPrice!;
+  const quote = h.fixedPrice === undefined ? await orNull(getQuote(h.yahoo ?? symbol)) : null;
+  // No quote: show the holding at what was paid, so totals still add up.
+  const price = quote?.price ?? h.fixedPrice ?? h.cost;
   const hasYtd = type === "Stocks" || type === "Stock ETFs";
   return {
     symbol, name, type, assetClass, quantity, price,
@@ -21,20 +24,21 @@ async function holdingRow(h: (typeof HOLDINGS)[number]) {
     dayChange: round((quote?.change ?? 0) * quantity),
     value: round(price * quantity),
     gain: round((price - h.cost) * quantity),
-    ytdPct: hasYtd ? await getYtdPct(symbol) : undefined,
+    ytdPct: hasYtd ? ((await orNull(getYtdPct(symbol))) ?? undefined) : undefined,
   };
 }
 
 export async function buildDataModel() {
   const [indexQuotes, watchlist, rows] = await Promise.all([
-    Promise.all(INDEXES.map((i) => getQuote(i.symbol))),
-    Promise.all(WATCHLIST.map(watchItem)),
+    Promise.all(INDEXES.map((i) => orNull(getQuote(i.symbol)))),
+    Promise.all(WATCHLIST.map((t) => orNull(watchItem(t)))),
     Promise.all(HOLDINGS.map(holdingRow)),
   ]);
 
-  const indexes = INDEXES.map((i, n) => {
+  // Indexes and watchlist items without a quote are left out.
+  const indexes = INDEXES.flatMap((i, n) => {
     const q = indexQuotes[n];
-    return { name: i.name, points: q.price, change: q.change, changePct: q.changePct, day: q.day };
+    return q ? [{ name: i.name, points: q.price, change: q.change, changePct: q.changePct, day: q.day }] : [];
   });
 
   const totalValue = sum(rows.map((r) => r.value));
@@ -59,7 +63,7 @@ export async function buildDataModel() {
     busy: false,
     summary: `The ${indexes.map(moved).join(", the ")}.`,
     indexes,
-    watchlist,
+    watchlist: watchlist.filter((w) => w !== null),
     portfolio: {
       totalValue: round(totalValue),
       dayChange: round(dayChange),
