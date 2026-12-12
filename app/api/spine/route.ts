@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { anthropicClient } from "@/lib/tracing";
 import { panelsMessage, toInsights } from "@/lib/spine/insights";
 
 // A digest takes a few minutes: Spine searches the web before it answers.
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     quotes: Object.fromEntries(holdings.map((h) => [h.symbol, { price: h.price, dayChangePct: h.dayChangePct }])),
   };
 
-  const client = new Anthropic();
+  const client = anthropicClient("Spine");
   const session = await client.beta.sessions.create({
     agent: SPINE_AGENT_ID,
     environment_id: SPINE_ENVIRONMENT_ID,
