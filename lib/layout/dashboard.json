@@ -167,7 +167,7 @@
         {
           "id": "statGain",
           "component": "StatTile",
-          "label": "Total gain/loss",
+          "label": "YTD gain/loss",
           "format": "signedCurrency",
           "value": { "@path": "/portfolio/totalGain" },
           "deltaPct": { "@path": "/portfolio/totalGainPct" }

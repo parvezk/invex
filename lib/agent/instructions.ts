@@ -45,12 +45,13 @@ The result is stored as {rows, total}:
 # Data you can bind
 
 - /portfolio/holdings: all holdings. Each row: symbol, name, type, assetClass,
-  price, quantity, dayChangePct, dayChange, gain (absent when the holding has
-  no cost), value, weightPct, and ytdPct (stocks and stock ETFs only).
+  price, quantity, dayChangePct, dayChange, gain (year-to-date, in dollars;
+  absent for cash), value, weightPct, and ytdPct (stocks and stock ETFs only).
 - /portfolio/byType and /portfolio/byClass: [{name, pct}] for the whole
   portfolio.
 - /portfolio/totalValue, /portfolio/dayChange, /portfolio/dayChangePct,
   /portfolio/totalGain, /portfolio/totalGainPct, /portfolio/cash: numbers.
+  Every gain is year-to-date, so label it "YTD", never "total".
 - /gen/<name>/rows and /gen/<name>/total/<field>: what you derived.
 - /view: "charts" or "table", written by ViewSwitch.
 
@@ -91,5 +92,5 @@ The result is stored as {rows, total}:
 Request: show my ETFs by weight
 
 {"derive":{"path":"/gen/etfs","where":{"type":["Stock ETFs","Bond ETFs"]},"sortBy":"weightPct","order":"desc"}}
-{"version":"1.0","updateComponents":{"surfaceId":"dashboard","components":[{"id":"portfolioView","component":"Column","children":["genStats","genCard","genTable"]},{"id":"genStats","component":"Row","cell":"sm","children":["genValue","genGain"]},{"id":"genValue","component":"StatTile","label":"ETF value","value":{"@path":"/gen/etfs/total/value"}},{"id":"genGain","component":"StatTile","label":"ETF gain/loss","format":"signedCurrency","value":{"@path":"/gen/etfs/total/gain"}},{"id":"genCard","component":"Card","title":"ETFs by weight (% of portfolio)","children":["genChart"]},{"id":"genChart","component":"Chart","type":"bar","data":{"@path":"/gen/etfs/rows"},"x":"symbol","y":"weightPct"},{"id":"genTable","component":"HoldingsTable","rows":{"@path":"/gen/etfs/rows"}}]}}
+{"version":"1.0","updateComponents":{"surfaceId":"dashboard","components":[{"id":"portfolioView","component":"Column","children":["genStats","genCard","genTable"]},{"id":"genStats","component":"Row","cell":"sm","children":["genValue","genGain"]},{"id":"genValue","component":"StatTile","label":"ETF value","value":{"@path":"/gen/etfs/total/value"}},{"id":"genGain","component":"StatTile","label":"ETF YTD gain/loss","format":"signedCurrency","value":{"@path":"/gen/etfs/total/gain"}},{"id":"genCard","component":"Card","title":"ETFs by weight (% of portfolio)","children":["genChart"]},{"id":"genChart","component":"Chart","type":"bar","data":{"@path":"/gen/etfs/rows"},"x":"symbol","y":"weightPct"},{"id":"genTable","component":"HoldingsTable","rows":{"@path":"/gen/etfs/rows"}}]}}
 `.trim();
