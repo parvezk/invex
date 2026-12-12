@@ -73,6 +73,7 @@ function checkView(text: string, c: ViewCase, holdings: Row[], portfolio: Record
     const written = typeof x.text === "string" ? (x.text.match(/\d[\d,.]*/g) ?? []).filter((n) => !c.prompt.includes(n)) : [];
     if (x.component === "Text" && written.length) failed.push(`numbers: Text ${x.id} writes a figure`);
 
+    if (x.component === "StatTile" && x.value !== undefined && bindings(x.value).length === 0) failed.push(`numbers: StatTile ${x.id} has a typed value`);
     // Bindings must point at data that exists.
     for (const path of bindings(x)) {
       const gen = path.match(/^(\/gen\/[^/]+)\/(?:rows|total\/(\w+))$/);
@@ -89,12 +90,22 @@ function checkView(text: string, c: ViewCase, holdings: Row[], portfolio: Record
       const path = bindings(x.data)[0] ?? "";
       const key = path.match(/^\/portfolio\/(\w+)$/)?.[1];
       const list = key === "holdings" ? holdings : key ? portfolio[key] : derived.get(path.replace(/\/rows$/, ""));
+      if (!Array.isArray(list)) failed.push(`charts: ${x.id} data is not a list of rows`);
       const rows = Array.isArray(list) ? (list as Row[]) : [];
       if (rows.length && !rows.some((r) => r[String(x.x)] !== undefined)) failed.push(`charts: ${x.id} plots ${x.x}, which its rows lack`);
       if (rows.length && !rows.some((r) => typeof r[String(x.y)] === "number")) failed.push(`charts: ${x.id} plots ${x.y}, which has no numbers in its rows`);
     }
   }
-  const types = new Set(components.map((x) => x.component));
+  // Only what the root reaches is drawn.
+  const reached = new Set<string>();
+  const walk = (id: string) => {
+    const x = byId.get(id);
+    if (!x || reached.has(id)) return;
+    reached.add(id);
+    for (const child of [...((x.children as string[] | undefined) ?? []), ...(x.child ? [String(x.child)] : [])]) walk(child);
+  };
+  walk("portfolioView");
+  const types = new Set(components.filter((x) => reached.has(x.id)).map((x) => x.component));
   if (types.has("Chart") && components.some((x) => x.type === "donut") && !types.has("Legend")) failed.push("charts: donut without a Legend");
 
   if (c.expect === "text-only") {
