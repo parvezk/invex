@@ -169,16 +169,16 @@
           "totalGainPct": 20.84,
           "cash": 4200,
           "holdings": [
-            { "symbol": "AAPL", "name": "Apple Inc.", "type": "Stocks", "assetClass": "US large cap", "price": 262.4, "quantity": 40, "pe": 33.1, "dayChangePct": 0.82, "gain": 3214, "value": 10496, "weightPct": 14.73, "ytdPct": 14.2 },
-            { "symbol": "MSFT", "name": "Microsoft Corp.", "type": "Stocks", "assetClass": "US large cap", "price": 508.15, "quantity": 18, "pe": 36.4, "dayChangePct": -0.35, "gain": 2105.3, "value": 9146.7, "weightPct": 12.84, "ytdPct": 9.6 },
-            { "symbol": "CROX", "name": "Crocs Inc.", "type": "Stocks", "assetClass": "US small cap", "price": 96.2, "quantity": 30, "pe": 7.9, "dayChangePct": -1.12, "gain": -412.5, "value": 2886, "weightPct": 4.05, "ytdPct": -11.8 },
-            { "symbol": "VOO", "name": "Vanguard S&P 500 ETF", "type": "Stock ETFs", "assetClass": "US large cap", "price": 628.3, "quantity": 25, "pe": 27.2, "dayChangePct": 0.45, "gain": 4380.25, "value": 15707.5, "weightPct": 22.04, "ytdPct": 16.4 },
-            { "symbol": "IWM", "name": "iShares Russell 2000 ETF", "type": "Stock ETFs", "assetClass": "US small cap", "price": 247.6, "quantity": 20, "pe": 17.8, "dayChangePct": 0.51, "gain": 318.4, "value": 4952, "weightPct": 6.95, "ytdPct": 7.9 },
-            { "symbol": "VXUS", "name": "Vanguard Total Intl Stock ETF", "type": "Stock ETFs", "assetClass": "International", "price": 74.85, "quantity": 80, "pe": 15.9, "dayChangePct": 0.22, "gain": 702.4, "value": 5988, "weightPct": 8.4, "ytdPct": 19.3 },
-            { "symbol": "UST", "name": "US Treasury Note 4.25% 2034", "type": "Bonds", "assetClass": "Bonds", "price": 99.42, "quantity": 50, "dayChangePct": 0.06, "gain": -29, "value": 4971, "weightPct": 6.98 },
-            { "symbol": "BND", "name": "Vanguard Total Bond Market ETF", "type": "Bond ETFs", "assetClass": "Bonds", "price": 73.9, "quantity": 90, "dayChangePct": 0.11, "gain": 121.5, "value": 6651, "weightPct": 9.33 },
-            { "symbol": "BTC", "name": "Bitcoin", "type": "Crypto", "assetClass": "Crypto", "price": 104250, "quantity": 0.06, "dayChangePct": -0.94, "gain": 1890, "value": 6255, "weightPct": 8.78 },
-            { "symbol": "CASH", "name": "US Dollar", "type": "Cash", "assetClass": "Cash", "price": 1, "quantity": 4200, "dayChangePct": 0, "gain": 0, "value": 4200, "weightPct": 5.89 }
+            { "symbol": "AAPL", "name": "Apple Inc.", "type": "Stocks", "assetClass": "US large cap", "price": 262.4, "quantity": 40, "pe": 33.1, "dayChangePct": 0.82, "dayChange": 85.37, "gain": 3214, "value": 10496, "weightPct": 14.73, "ytdPct": 14.2 },
+            { "symbol": "MSFT", "name": "Microsoft Corp.", "type": "Stocks", "assetClass": "US large cap", "price": 508.15, "quantity": 18, "pe": 36.4, "dayChangePct": -0.35, "dayChange": -32.13, "gain": 2105.3, "value": 9146.7, "weightPct": 12.84, "ytdPct": 9.6 },
+            { "symbol": "CROX", "name": "Crocs Inc.", "type": "Stocks", "assetClass": "US small cap", "price": 96.2, "quantity": 30, "pe": 7.9, "dayChangePct": -1.12, "dayChange": -32.69, "gain": -412.5, "value": 2886, "weightPct": 4.05, "ytdPct": -11.8 },
+            { "symbol": "VOO", "name": "Vanguard S&P 500 ETF", "type": "Stock ETFs", "assetClass": "US large cap", "price": 628.3, "quantity": 25, "pe": 27.2, "dayChangePct": 0.45, "dayChange": 70.37, "gain": 4380.25, "value": 15707.5, "weightPct": 22.04, "ytdPct": 16.4 },
+            { "symbol": "IWM", "name": "iShares Russell 2000 ETF", "type": "Stock ETFs", "assetClass": "US small cap", "price": 247.6, "quantity": 20, "pe": 17.8, "dayChangePct": 0.51, "dayChange": 25.13, "gain": 318.4, "value": 4952, "weightPct": 6.95, "ytdPct": 7.9 },
+            { "symbol": "VXUS", "name": "Vanguard Total Intl Stock ETF", "type": "Stock ETFs", "assetClass": "International", "price": 74.85, "quantity": 80, "pe": 15.9, "dayChangePct": 0.22, "dayChange": 13.14, "gain": 702.4, "value": 5988, "weightPct": 8.4, "ytdPct": 19.3 },
+            { "symbol": "UST", "name": "US Treasury Note 4.25% 2034", "type": "Bonds", "assetClass": "Bonds", "price": 99.42, "quantity": 50, "dayChangePct": 0.06, "dayChange": 2.98, "gain": -29, "value": 4971, "weightPct": 6.98 },
+            { "symbol": "BND", "name": "Vanguard Total Bond Market ETF", "type": "Bond ETFs", "assetClass": "Bonds", "price": 73.9, "quantity": 90, "dayChangePct": 0.11, "dayChange": 7.31, "gain": 121.5, "value": 6651, "weightPct": 9.33 },
+            { "symbol": "BTC", "name": "Bitcoin", "type": "Crypto", "assetClass": "Crypto", "price": 104250, "quantity": 0.06, "dayChangePct": -0.94, "dayChange": -59.35, "gain": 1890, "value": 6255, "weightPct": 8.78 },
+            { "symbol": "CASH", "name": "US Dollar", "type": "Cash", "assetClass": "Cash", "price": 1, "quantity": 4200, "dayChangePct": 0, "dayChange": 0, "gain": 0, "value": 4200, "weightPct": 5.89 }
           ],
           "byType": [
             { "name": "Stocks", "pct": 31.62 },

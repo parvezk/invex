@@ -25,7 +25,12 @@ function createProcessor(messages: unknown[]) {
       updateDataModel("/watchlist", watchlist.filter((w) => w.ticker !== ticker));
     } else if (action.name === "watchlist.add" && ticker && !watchlist.some((w) => w.ticker === ticker)) {
       const res = await fetch(`/api/quote?symbol=${encodeURIComponent(ticker)}`);
-      if (res.ok) updateDataModel("/watchlist", [...watchlist, await res.json()]);
+      if (res.ok) {
+        const item: WatchItem = await res.json();
+        // Read the list again: it may have changed while the quote was loading.
+        const current = data.get<WatchItem[]>("/watchlist").filter((w) => w.ticker !== item.ticker);
+        updateDataModel("/watchlist", [...current, item]);
+      }
       updateDataModel("/newTicker", "");
     } else if (action.name === "portfolio.prompt") {
       const prompt = String(action.context.prompt ?? "").trim();
