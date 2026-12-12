@@ -68,13 +68,27 @@ function createProcessor(messages: unknown[]) {
         if (!rendered) showMessage("Couldn't generate that view. Try again or rephrase.");
         updateDataModel("/busy", false);
       }
-    } else if (action.name === "spine.digest") {
-      // Spine (a managed agent) researches the portfolio. It takes a few minutes and sends status lines meanwhile.
-      updateDataModel("/spine", { busy: true, state: "loading", status: "Starting Spine…" });
+    } else if (action.name === "insights.run") {
+      // "risk" asks a Claude model about the numbers on screen (seconds). The others run Spine, a managed
+      // agent that searches the web (a minute or more) and sends status lines meanwhile.
+      const request = String(action.context.request);
+      const risk = request === "risk";
+      updateDataModel("/spine", {
+        ...data.get<object>("/spine"),
+        busy: true,
+        state: "loading",
+        status: risk ? "Claude is reading your numbers…" : "Starting Spine…",
+      });
       try {
-        const res = await fetch("/api/spine", {
+        const res = await fetch(risk ? "/api/risk" : "/api/spine", {
           method: "POST",
-          body: JSON.stringify({ holdings: data.get("/portfolio/holdings") }),
+          body: JSON.stringify({
+            request,
+            symbol: data.get("/spine/symbol"),
+            holdings: data.get("/portfolio/holdings"),
+            model: data.get("/model"),
+            effort: data.get("/effort"),
+          }),
         });
         await applyLines(res, () => {});
       } catch (error) {

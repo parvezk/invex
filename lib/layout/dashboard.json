@@ -34,17 +34,21 @@
           "title": "AI insights",
           "children": ["insightsBar", "insightsReady", "insightsFailed"]
         },
-        { "id": "insightsBar", "component": "Row", "cell": "sm", "children": ["insightsButton", "insightsLoader"] },
+        { "id": "insightsBar", "component": "Row", "cell": "sm", "children": ["insightsButton", "insightsEvents", "insightsSymbol", "insightsAsset", "insightsRisk", "insightsLoader"] },
         {
           "id": "insightsButton",
           "component": "Button",
           "label": "Get insights",
           "disabled": { "@path": "/spine/busy" },
-          "action": { "event": { "name": "spine.digest", "context": {} } }
+          "action": { "event": { "name": "insights.run", "context": { "request": "digest" } } }
         },
+        { "id": "insightsEvents", "component": "Button", "label": "Coming up", "disabled": { "@path": "/spine/busy" }, "action": { "event": { "name": "insights.run", "context": { "request": "events" } } } },
+        { "id": "insightsSymbol", "component": "Select", "label": "Holding", "value": { "@path": "/spine/symbol" }, "disabled": { "@path": "/spine/busy" }, "options": [] },
+        { "id": "insightsAsset", "component": "Button", "label": "About this holding", "disabled": { "@path": "/spine/busy" }, "action": { "event": { "name": "insights.run", "context": { "request": "asset" } } } },
+        { "id": "insightsRisk", "component": "Button", "label": "Risk check", "disabled": { "@path": "/spine/busy" }, "action": { "event": { "name": "insights.run", "context": { "request": "risk" } } } },
         { "id": "insightsLoader", "component": "Loader", "text": { "@path": "/spine/status" }, "active": { "@path": "/spine/busy" } },
         { "id": "insightsFailed", "component": "Show", "value": { "@path": "/spine/state" }, "equals": "error", "child": "insightsFailedText" },
-        { "id": "insightsFailedText", "component": "Text", "text": "Spine could not finish the digest. Try again." },
+        { "id": "insightsFailedText", "component": "Text", "text": "Couldn't get those insights. Try again." },
         { "id": "insightsReady", "component": "Show", "value": { "@path": "/spine/state" }, "equals": "ready", "child": "insightsBody" },
         {
           "id": "insightsBody",
@@ -63,6 +67,8 @@
         { "id": "holdingsList", "component": "InsightList", "items": { "@path": "/spine/digest/holdings" } },
         { "id": "eventsCard", "component": "Card", "title": "Coming up", "children": ["eventsList"] },
         { "id": "eventsList", "component": "InsightList", "items": { "@path": "/spine/digest/events" } },
+        { "id": "riskCard", "component": "Card", "title": "Risk check", "children": ["riskList"] },
+        { "id": "riskList", "component": "InsightList", "items": { "@path": "/spine/digest/risks" } },
         { "id": "insightsNote", "component": "Text", "variant": "note", "text": { "@path": "/spine/digest/note" } },
         { "id": "mainRow", "component": "Row", "children": ["watchColumn", "portfolioColumn"] },
 
