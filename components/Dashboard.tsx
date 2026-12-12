@@ -52,27 +52,48 @@ function createProcessor(messages: unknown[]) {
             effort: data.get("/effort"),
           }),
         });
-        if (!res.ok) throw new Error(await res.text());
-        // The reply is JSON Lines: apply each A2UI message as soon as its line is complete.
-        const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
-        let buffer = "";
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          const lines = (buffer + value).split("\n");
-          buffer = lines.pop()!;
-          for (const line of lines) {
-            const message = JSON.parse(line);
-            processor.processMessages(message);
-            if (message.updateComponents) rendered = true;
-          }
-        }
+        await applyLines(res, (message) => {
+          if (message.updateComponents) rendered = true;
+        });
       } catch (error) {
         console.error(error);
       } finally {
         // No new view arrived: say so in the view instead of leaving the old one with no feedback.
         if (!rendered) showMessage("Couldn't generate that view. Try again or rephrase.");
         updateDataModel("/busy", false);
+      }
+    } else if (action.name === "spine.digest") {
+      // Spine (a managed agent) researches the portfolio. It takes a few minutes and sends status lines meanwhile.
+      updateDataModel("/spine", { busy: true, state: "loading", status: "Starting Spine…" });
+      try {
+        const res = await fetch("/api/spine", {
+          method: "POST",
+          body: JSON.stringify({ holdings: data.get("/portfolio/holdings") }),
+        });
+        await applyLines(res, () => {});
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (data.get("/spine/state") !== "ready") updateDataModel("/spine/state", "error");
+        updateDataModel("/spine/busy", false);
+      }
+    }
+  }
+
+  // A reply is JSON Lines: apply each A2UI message as soon as its line is complete.
+  async function applyLines(res: Response, each: (message: Record<string, unknown>) => void) {
+    if (!res.ok) throw new Error(await res.text());
+    const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split("\n");
+      buffer = lines.pop()!;
+      for (const line of lines) {
+        const message = JSON.parse(line);
+        processor.processMessages(message);
+        each(message);
       }
     }
   }

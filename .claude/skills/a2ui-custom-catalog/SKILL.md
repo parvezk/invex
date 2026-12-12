@@ -114,6 +114,9 @@ return surface ? <A2uiSurface surface={surface} /> : null;
 - A `DynamicBoolean.optional()` prop arrives as `boolean | undefined` and goes straight onto a DOM attribute (`disabled={props.disabled}`). Bound to `/busy` it follows every `updateDataModel` (TextField, Select, Button and Loader, verified in Chromium 2026-12-12).
 - A Row stretches every child (`flex: 1 1 …`). A control that should keep its own width opts out by class: `.row > * > .button, .row > * > .select { flex: none; }`.
 - SVG presentation attributes accept `var(--token)`, so Recharts colors are token references.
+- A binding to a path that does not exist arrives as `undefined` and nothing throws (`/spine/digest/...` before a digest, verified 2026-12-12). List components pass the value through `rowsOf()`, which turns anything that is not an array into `[]`.
+- A component that returns `null` leaves only its `display: contents` host: no box and no gap in a flex parent (Show while hidden, InsightList and SourceLinks when empty).
+- Two catalog components that share markup share a plain React component: `Sources` in `components/catalog/SourceLinks.tsx` is used by SourceLinks and by InsightList.
 - Not tried: catalog functions (`createFunctionImplementation`), `checks` validation, `Catalog.toJson()` (a JSON document of the catalog, likely useful for the system prompt), `allowedParents`/`allowedChildren`, what an invalid message does (the processor validates strictly by default and has `processMessagesWithErrors`).
 
 ## Component ids

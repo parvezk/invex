@@ -11,7 +11,7 @@
     "updateComponents": {
       "surfaceId": "dashboard",
       "components": [
-        { "id": "root", "component": "Column", "children": ["appTitle", "indexRow", "summaryCard", "mainRow"] },
+        { "id": "root", "component": "Column", "children": ["appTitle", "indexRow", "summaryCard", "insightsCard", "mainRow"] },
         { "id": "appTitle", "component": "Text", "variant": "heading", "text": "InveX" },
 
         { "id": "indexRow", "component": "Row", "children": { "componentId": "indexTile", "path": "/indexes" } },
@@ -28,6 +28,42 @@
         { "id": "summaryCard", "component": "Card", "title": "US market summary", "children": ["summaryText"] },
         { "id": "summaryText", "component": "Text", "text": { "@path": "/summary" } },
 
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "title": "AI insights",
+          "children": ["insightsBar", "insightsReady", "insightsFailed"]
+        },
+        { "id": "insightsBar", "component": "Row", "cell": "sm", "children": ["insightsButton", "insightsLoader"] },
+        {
+          "id": "insightsButton",
+          "component": "Button",
+          "label": "Get insights",
+          "disabled": { "@path": "/spine/busy" },
+          "action": { "event": { "name": "spine.digest", "context": {} } }
+        },
+        { "id": "insightsLoader", "component": "Loader", "text": { "@path": "/spine/status" }, "active": { "@path": "/spine/busy" } },
+        { "id": "insightsFailed", "component": "Show", "value": { "@path": "/spine/state" }, "equals": "error", "child": "insightsFailedText" },
+        { "id": "insightsFailedText", "component": "Text", "text": "Spine could not finish the digest. Try again." },
+        { "id": "insightsReady", "component": "Show", "value": { "@path": "/spine/state" }, "equals": "ready", "child": "insightsBody" },
+        {
+          "id": "insightsBody",
+          "component": "Column",
+          "children": ["insightsHeadline", "insightsBackdrop", "insightsBackdropSources", "insightsGrid", "insightsNote"]
+        },
+        { "id": "insightsHeadline", "component": "Text", "variant": "title", "text": { "@path": "/spine/digest/headline" } },
+        { "id": "insightsBackdrop", "component": "Text", "text": { "@path": "/spine/digest/backdrop" } },
+        { "id": "insightsBackdropSources", "component": "SourceLinks", "sources": { "@path": "/spine/digest/backdropSources" } },
+        { "id": "insightsGrid", "component": "Row", "cell": "lg", "children": ["driversCard", "moversCard", "holdingsCard", "eventsCard"] },
+        { "id": "driversCard", "component": "Card", "title": "What moved your portfolio", "children": ["driversList"] },
+        { "id": "driversList", "component": "InsightList", "items": { "@path": "/spine/digest/drivers" } },
+        { "id": "moversCard", "component": "Card", "title": "Biggest movers", "children": ["moversList"] },
+        { "id": "moversList", "component": "InsightList", "items": { "@path": "/spine/digest/movers" } },
+        { "id": "holdingsCard", "component": "Card", "title": "About your holdings", "children": ["holdingsList"] },
+        { "id": "holdingsList", "component": "InsightList", "items": { "@path": "/spine/digest/holdings" } },
+        { "id": "eventsCard", "component": "Card", "title": "Coming up", "children": ["eventsList"] },
+        { "id": "eventsList", "component": "InsightList", "items": { "@path": "/spine/digest/events" } },
+        { "id": "insightsNote", "component": "Text", "variant": "note", "text": { "@path": "/spine/digest/note" } },
         { "id": "mainRow", "component": "Row", "children": ["watchColumn", "portfolioColumn"] },
 
         { "id": "watchColumn", "component": "Column", "size": "sidebar", "children": ["watchTitle", "addRow", "watchCards"] },

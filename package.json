@@ -12,6 +12,7 @@
     "@a2ui/react": "0.17.0",
     "@a2ui/web_core": "0.17.0",
     "@ai-sdk/anthropic": "4.0.119",
+    "@anthropic-ai/sdk": "^1.20.0",
     "ai": "7.1.4",
     "next": "16.5.1",
     "react": "19.3.1",

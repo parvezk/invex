@@ -1,8 +1,8 @@
 # InveX design
 
 Claude Design artifact: https://claude.ai/artifact/K2uNgqrVmUkAd9oUyhL4SG
-(private to the owner; artboards: Dashboard (charts view), Portfolio column (table view), Component sheet)
-The generating state (disabled input, select and button, Loader) is on the Component sheet only.
+(private to the owner; artboards: Dashboard (charts view, with the AI insights card in its ready state), Portfolio column (table view), Component sheet)
+The generating state (disabled input, select and button, Loader) is on the Component sheet only. The idle, loading and error states of the AI insights card are not drawn; they are described under "AI insights".
 
 Status: **draft, not approved.** The download is in `design/drafts/project/`.
 When the owner approves it, move it to `design/approved/`; that regenerates
@@ -12,7 +12,9 @@ When the owner approves it, move it to `design/approved/`; that regenerates
 (table view), `design/drafts/render-check-busy.png` (a view being generated) and
 `design/drafts/render-check-select.png` (page top with the model and effort selects) are
 screenshots of the app's home page taken with made-up data (since removed), not of the design. The first three
-were taken before the selects were added.
+were taken before the selects were added, and all four before the AI insights card.
+`design/drafts/render-check-insights.png` is the whole page with the AI insights card ready
+(taken in a test with made-up data and a stand-in Spine reply; neither is in the repo).
 
 ## Look
 
@@ -32,12 +34,12 @@ Source: the `:root{}` block in the `<helmet>` of `Main.dc.html`. Copy: `app/toke
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-bg` | `#f3f5f8` | page |
+| `--color-bg` | `#f3f5f8` | page, a Card inside a Card |
 | `--color-surface` | `#ffffff` | cards, tiles, inputs, selects, table, text on the primary button |
 | `--color-surface-2` | `#e8ecf1` | table head, default button, selected switch segment, disabled input, select and button |
 | `--color-border` | `#cdd4dd` | every border and axis line |
 | `--color-text` | `#141b24` | text and numbers |
-| `--color-muted` | `#556172` | labels, names, axis ticks, unchanged values |
+| `--color-muted` | `#556172` | labels, names, axis ticks, unchanged values, source links, notes |
 | `--color-up` / `--color-down` | `#087443` / `#c2283f` | positive / negative change |
 | `--color-accent` | `#1f5bd0` | primary button, Loader spinner arc |
 | `--color-series-1` … `-6` | `#2563d9 #c27803 #0b877d #7b4fd3 #d2552a #7d8a9c` | chart series and legend swatches, in data order |
@@ -80,7 +82,10 @@ boundary. Raise `--color-border` or add a stronger input border if that matters.
 - **TextField / Button**: 32px high, radius-1. Input on surface, default button on surface-2, both with the border. One primary button per group: accent fill, surface-colored label. Focus ring is the browser default. Disabled (either one, primary included): surface-2 fill, border, muted text; the control is natively `disabled`, so it takes no click, focus or Enter.
 - **Select**: a native `<select>` that looks like the TextField: 32px high, radius-1, surface fill, border, sm sans text, the browser's own arrow and option list. As wide as its longest option, never stretched. `label` is the accessible name only (no visible label), so each option says what it is ("Medium effort", not "Medium"). Disabled: the same surface-2 fill, border and muted text as a disabled TextField, at full opacity (Chromium dims a disabled select to 0.7 by default; `.select` puts it back to 1).
 - **Loader**: one line: 12px ring (2px, border color, top quarter in accent, one turn per 0.8s) and sm muted text. `role="status"`; the element stays in the page and is empty and out of the flow while idle, so it takes no room and screen readers announce the text when it appears. With `prefers-reduced-motion: reduce` the ring stands still and the text carries the message.
-- **Card**: surface, border, radius-2, 12px padding, optional sm muted title.
+- **Card**: surface, border, radius-2, 12px padding, optional sm muted title. A Card inside a Card is a panel: page color, no border, same radius and padding (white boxes inside a white box read as too many lines). In a Row with cell `lg` inside a Card, panels sit two per line at most (`flex-basis: max(380px, 34%)`).
+- **Text**: `body` (md), `title` (md, 600), `heading` (lg, 600), `note` (xs, muted: the caveat and disclaimer line under a digest).
+- **SourceLinks**: one wrapping line of links, 12px apart, no separators: xs, muted and underlined, text color on hover. The link text is the publisher, the article title is the tooltip (`title`), and it opens in a new tab with `rel="noopener noreferrer"`. No sources, no line. Underlined rather than accent: accent stays for the primary action, and a card can hold ten of these.
+- **InsightList**: one block per item: heading (md, 500) with the meta at the right of the same line (sm mono; up or down color when the item has a tone, muted when not), the text (md), then the item's sources as a SourceLinks line. 4px between the lines, 8px above and below, and 1px row lines as in the HoldingsTable, none after the last item. An empty list renders nothing.
 - Components read tokens only (`var(--…)`), never hex values, and never fetch or keep data.
 
 Do not: add shadows, gradients, emoji, or a third meaning for green/red.
@@ -104,6 +109,26 @@ and the Loader under the prompt row binds `active` to it and says
 goes with them. The watchlist controls stay usable. The Loader line pushes the
 stat tiles down by its height plus one column gap (29px) and gives it back when done.
 
+### AI insights
+
+A Card titled "AI insights" between the market summary and the watchlist/portfolio row.
+Spine (a Claude Managed Agent) researches the holdings and writes a digest; `/api/spine`
+streams it into the data model at `/spine` = `{ busy, state, status, digest? }`.
+
+| State (`/spine/state`) | The card shows |
+| --- | --- |
+| `idle` | The title and a "Get insights" button (default style). 83px high. |
+| `loading` | The button disabled, and beside it the Loader with what Spine is doing: "Starting Spine…", then lines like "Searching: …" and "Reading www.reuters.com". A digest from an earlier run is gone. |
+| `ready` | The button enabled again. Under it: the headline (Text `title`), the market backdrop paragraph, its SourceLinks line, four panels in a Row (`lg`), then the note (Text `note`). |
+| `error` | The button enabled again and one line of body text: "Spine could not finish the digest. Try again." No color: red means down. |
+
+The four panels are Cards inside the card, each with one InsightList: "What moved your
+portfolio" (meta: dollar contribution and day change, colored), "Biggest movers" (meta: day
+change, colored), "About your holdings" (no meta), "Coming up" (heading starts with the date,
+meta: the affected tickers, muted). At 1440px they sit two per line, 685px each; in a window
+narrower than about 830px, one per line. Every claim that has a source ends with its source links;
+an item without sources has no link line.
+
 ## Chart library
 
 **Recharts 3** (`recharts`), for Sparkline and Chart both. Reason: it covers
@@ -120,3 +145,5 @@ charts read the tokens directly.
 - While a view is generating, the app shows the Loader line (`promptStatus`) between the prompt row and the stat tiles. The dashboard artboards show the idle state only; the generating state is drawn on the Component sheet.
 - The Loader ring turns in the app and is drawn still in the design.
 - Chart axis lines use `--color-border`; the draft draws them in muted at 40% opacity (about the same grey).
+- The draft gives the two full-width cards (market summary, AI insights) an xs uppercase title and 16px side padding; the app's Card has the sm muted title and 12px padding everywhere.
+- The digest in the draft is sample copy that fits the dashboard's sample numbers, with a true minus sign; the app shows what Spine returns, and its meta strings come with a hyphen.
