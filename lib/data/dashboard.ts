@@ -61,6 +61,8 @@ export async function buildDataModel() {
     newTicker: "",
     prompt: "",
     busy: false,
+    model: "claude-opus-5-5",
+    effort: "medium",
     summary: `The ${indexes.map(moved).join(", the ")}.`,
     indexes,
     watchlist: watchlist.filter((w) => w !== null),

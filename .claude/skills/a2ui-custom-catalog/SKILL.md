@@ -43,7 +43,7 @@ import { CommonSchemas } from "@a2ui/web_core/v1_0"; // schema building blocks f
 | `Action` | `{"event": {"name": "…", "context": {"k": {"@path": "…"}}}}` | `() => Promise<void>`; calling it resolves the context and calls the processor's action handler |
 | `ComponentId` | `"someId"` | the id; render with `buildChild(id)` |
 | `ChildList` | `["a", "b"]` or `{"componentId": "tpl", "path": "/list"}` | `(string \| { id, basePath })[]`; render each with `buildChild(id)` or `buildChild(id, basePath)` (see `components/catalog/children.ts`) |
-| plain `z.string()`, `z.enum()` … | literal only | the literal |
+| plain `z.string()`, `z.enum()`, `z.array(z.object({…}))` … | literal only | the literal, typed from the schema (Select `options`) |
 
 Paths: a leading `/` is absolute. Inside a template instance a path without a
 leading slash (`"@path": "ticker"`) is relative to that list item, in bindings
@@ -103,7 +103,7 @@ return surface ? <A2uiSurface surface={surface} /> : null;
 - A later update is one more message: `processor.processMessages({ version: "1.0", updateDataModel: { surfaceId, path: "/watchlist", value } })`. Bound components re-render by themselves. `updateComponents` with an existing id replaces that component.
 - Read the model with `processor.getSurface(id)!.dataModel.get("/path")`.
 - `onAction(action: ActionPayload)` gets `{ name, surfaceId, sourceComponentId, context, timestamp }` with `context` already resolved.
-- Two-way: `props.setValue(v)` on a `DynamicString` bound to `/view` writes `/view`; every other component bound to it updates. ViewSwitch and TextField work this way, with no action involved.
+- Two-way: `props.setValue(v)` on a `DynamicString` bound to `/view` writes `/view`; every other component bound to it updates. ViewSwitch, TextField and Select (a controlled native `<select>`) work this way, with no action involved.
 - Surfaces created after first render need `processor.onSurfaceCreated(...)`; the dashboard creates its one surface before rendering, so it does not subscribe.
 
 ## Things to know
@@ -111,7 +111,8 @@ return surface ? <A2uiSurface surface={surface} /> : null;
 - Every component renders inside a host element `<a2ui-react-<name> style="display: contents">`. A container's layout children are therefore its grandchildren: see the `.row > * > *` rules in `components/catalog/catalog.module.css`.
 - The surface is loaded with `next/dynamic` and `ssr: false` (`components/DashboardLoader.tsx`). Recharts needs the DOM; whether `@a2ui/react` 0.17 renders on the server was not tested (0.16.1 fixed the `HTMLElement is not defined` import error).
 - There is no conditional rendering in the protocol, so the catalog has `Show` (`value`, `equals`, `child`).
-- A `DynamicBoolean.optional()` prop arrives as `boolean | undefined` and goes straight onto a DOM attribute (`disabled={props.disabled}`). Bound to `/busy` it follows every `updateDataModel` (TextField, Button and Loader, verified in Chromium 2026-12-12).
+- A `DynamicBoolean.optional()` prop arrives as `boolean | undefined` and goes straight onto a DOM attribute (`disabled={props.disabled}`). Bound to `/busy` it follows every `updateDataModel` (TextField, Select, Button and Loader, verified in Chromium 2026-12-12).
+- A Row stretches every child (`flex: 1 1 …`). A control that should keep its own width opts out by class: `.row > * > .button, .row > * > .select { flex: none; }`.
 - SVG presentation attributes accept `var(--token)`, so Recharts colors are token references.
 - Not tried: catalog functions (`createFunctionImplementation`), `checks` validation, `Catalog.toJson()` (a JSON document of the catalog, likely useful for the system prompt), `allowedParents`/`allowedChildren`, what an invalid message does (the processor validates strictly by default and has `processMessagesWithErrors`).
 

@@ -45,7 +45,12 @@ function createProcessor(messages: unknown[]) {
       try {
         const res = await fetch("/api/view", {
           method: "POST",
-          body: JSON.stringify({ prompt, holdings: data.get("/portfolio/holdings") }),
+          body: JSON.stringify({
+            prompt,
+            holdings: data.get("/portfolio/holdings"),
+            model: data.get("/model"),
+            effort: data.get("/effort"),
+          }),
         });
         if (!res.ok) throw new Error(await res.text());
         // The reply is JSON Lines: apply each A2UI message as soon as its line is complete.

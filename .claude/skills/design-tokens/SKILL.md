@@ -65,9 +65,12 @@ the hashes `list_files` gives.
 3. `publish_files` with the slug, `base_version`, `mode: "patch"` and one entry
    per changed file (`as: "project/Main.dc.html"`, `path`: absolute). It refuses
    files under `/tmp`: put the copies somewhere under `/home/user`. Send
-   `canvas.json` only when frames move. The link stays the same.
-4. Download again (above), run `node scripts/tokens-from-design.mjs design/drafts`,
-   update `DESIGN.md`.
+   `canvas.json` only when frames move. The link stays the same. The files in
+   `design/drafts/project/` can be edited and sent in place (they are under `/home/user`);
+   `git checkout` them if the publish is refused.
+4. Download again (above), or, if you sent the drafts in place, `list_files` and check that
+   its hashes equal `sha256sum design/drafts/project/*`. If the `:root{}` block changed, run
+   `node scripts/tokens-from-design.mjs design/drafts`. Update `DESIGN.md`.
 
 Check new colors before publishing: text, muted, up, down and accent need 4.5:1
 on surface, bg and surface-2; series colors 3:1 on surface. The table of
