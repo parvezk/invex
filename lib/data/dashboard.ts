@@ -23,14 +23,14 @@ async function holdingRow(h: Holding) {
   const type = h.type ?? TYPE_BY_KIND[quote?.kind ?? ""] ?? "Stocks";
   const assetClass = h.assetClass ?? (type === "Crypto" ? "Crypto" : "US large cap");
   // No quote: show the holding at what was paid, so totals still add up.
-  const price = quote?.price ?? h.fixedPrice ?? h.cost;
+  const price = quote?.price ?? h.fixedPrice ?? h.cost ?? 0;
   const hasYtd = type === "Stocks" || type === "Stock ETFs";
   return {
     symbol, name, type, assetClass, quantity, price,
     dayChangePct: quote?.changePct ?? 0,
     dayChange: round((quote?.change ?? 0) * quantity),
     value: round(price * quantity),
-    gain: round((price - h.cost) * quantity),
+    gain: h.cost === undefined ? undefined : round((price - h.cost) * quantity),
     ytdPct: hasYtd ? ((await orNull(getYtdPct(symbol))) ?? undefined) : undefined,
   };
 }
@@ -49,7 +49,9 @@ export async function buildDataModel() {
   });
 
   const totalValue = sum(rows.map((r) => r.value));
-  const totalGain = sum(rows.map((r) => r.gain));
+  // Gain and its percentage count only the holdings that have a cost.
+  const totalGain = sum(rows.map((r) => r.gain ?? 0));
+  const totalCost = sum(rows.map((r) => (r.gain === undefined ? 0 : r.value - r.gain)));
   const dayChange = sum(rows.map((r) => r.dayChange));
   const holdings = rows.map((r) => ({ ...r, weightPct: round((r.value / totalValue) * 100) }));
 
@@ -79,7 +81,7 @@ export async function buildDataModel() {
       dayChange: round(dayChange),
       dayChangePct: round((dayChange / (totalValue - dayChange)) * 100),
       totalGain: round(totalGain),
-      totalGainPct: round((totalGain / (totalValue - totalGain)) * 100),
+      totalGainPct: round((totalGain / totalCost) * 100),
       cash: holdings.find((h) => h.type === "Cash")?.value ?? 0,
       holdings,
       byType: share("type"),

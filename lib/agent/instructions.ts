@@ -45,8 +45,8 @@ The result is stored as {rows, total}:
 # Data you can bind
 
 - /portfolio/holdings: all holdings. Each row: symbol, name, type, assetClass,
-  price, quantity, dayChangePct, dayChange, gain, value, weightPct, and ytdPct
-  (stocks and stock ETFs only).
+  price, quantity, dayChangePct, dayChange, gain (absent when the holding has
+  no cost), value, weightPct, and ytdPct (stocks and stock ETFs only).
 - /portfolio/byType and /portfolio/byClass: [{name, pct}] for the whole
   portfolio.
 - /portfolio/totalValue, /portfolio/dayChange, /portfolio/dayChangePct,

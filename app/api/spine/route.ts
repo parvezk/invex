@@ -6,7 +6,7 @@ export const maxDuration = 300;
 
 type Holding = {
   symbol: string; name: string; type: string; assetClass: string;
-  quantity: number; price: number; dayChangePct: number; value: number; gain: number;
+  quantity: number; price: number; dayChangePct: number; value: number; gain?: number;
 };
 
 // One line for the loader, from the tool Spine is using.
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     request: "digest",
     holdings: holdings.map((h) => ({
       symbol: h.symbol, name: h.name, type: h.type, assetClass: h.assetClass,
-      quantity: h.quantity, costBasisPerUnit: (h.value - h.gain) / h.quantity,
+      quantity: h.quantity, costBasisPerUnit: h.gain === undefined ? null : (h.value - h.gain) / h.quantity,
     })),
     quotes: Object.fromEntries(holdings.map((h) => [h.symbol, { price: h.price, dayChangePct: h.dayChangePct }])),
   };

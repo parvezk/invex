@@ -36,7 +36,8 @@ export function derive(holdings: Row[], spec: DeriveSpec) {
   if (spec.sortBy) {
     const field = spec.sortBy;
     const direction = spec.order === "asc" ? 1 : -1;
-    rows = [...rows].sort((a, b) => (Number(a[field]) - Number(b[field])) * direction);
+    // Rows without the field (no cost, so no gain; no ytdPct for a bond) are left out.
+    rows = rows.filter((r) => r[field] !== undefined).sort((a, b) => (Number(a[field]) - Number(b[field])) * direction);
   }
   return { rows: rows.slice(0, spec.limit ?? rows.length), total };
 }
