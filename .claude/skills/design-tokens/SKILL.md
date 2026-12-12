@@ -72,6 +72,12 @@ the hashes `list_files` gives.
    its hashes equal `sha256sum design/drafts/project/*`. If the `:root{}` block changed, run
    `node scripts/tokens-from-design.mjs design/drafts`. Update `DESIGN.md`.
 
+When an artboard gets taller, change both its `h` in `canvas.json` and the `$preview` height
+in its `data-props`, and check that the frame still clears its neighbours. A `{{ hole }}` is a
+lookup, never an expression: what varies per item of an `<sc-for>` (first and last row, tone)
+is a class name computed in `renderVals()` (`class="{{ it.row }}"`), and an optional part sits
+in `<sc-if value="{{ it.flag }}">`. The syntax is in `artifact-type/reference/format.md` of the artifact.
+
 Check new colors before publishing: text, muted, up, down and accent need 4.5:1
 on surface, bg and surface-2; series colors 3:1 on surface. The table of
 ratios is in `DESIGN.md`.

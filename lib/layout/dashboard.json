@@ -11,7 +11,7 @@
     "updateComponents": {
       "surfaceId": "dashboard",
       "components": [
-        { "id": "root", "component": "Column", "children": ["appTitle", "indexRow", "summaryCard", "mainRow"] },
+        { "id": "root", "component": "Column", "children": ["appTitle", "indexRow", "summaryCard", "insightsCard", "mainRow"] },
         { "id": "appTitle", "component": "Text", "variant": "heading", "text": "InveX" },
 
         { "id": "indexRow", "component": "Row", "children": { "componentId": "indexTile", "path": "/indexes" } },
@@ -28,6 +28,42 @@
         { "id": "summaryCard", "component": "Card", "title": "US market summary", "children": ["summaryText"] },
         { "id": "summaryText", "component": "Text", "text": { "@path": "/summary" } },
 
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "title": "AI insights",
+          "children": ["insightsBar", "insightsReady", "insightsFailed"]
+        },
+        { "id": "insightsBar", "component": "Row", "cell": "sm", "children": ["insightsButton", "insightsLoader"] },
+        {
+          "id": "insightsButton",
+          "component": "Button",
+          "label": "Get insights",
+          "disabled": { "@path": "/spine/busy" },
+          "action": { "event": { "name": "spine.digest", "context": {} } }
+        },
+        { "id": "insightsLoader", "component": "Loader", "text": { "@path": "/spine/status" }, "active": { "@path": "/spine/busy" } },
+        { "id": "insightsFailed", "component": "Show", "value": { "@path": "/spine/state" }, "equals": "error", "child": "insightsFailedText" },
+        { "id": "insightsFailedText", "component": "Text", "text": "Spine could not finish the digest. Try again." },
+        { "id": "insightsReady", "component": "Show", "value": { "@path": "/spine/state" }, "equals": "ready", "child": "insightsBody" },
+        {
+          "id": "insightsBody",
+          "component": "Column",
+          "children": ["insightsHeadline", "insightsBackdrop", "insightsBackdropSources", "insightsGrid", "insightsNote"]
+        },
+        { "id": "insightsHeadline", "component": "Text", "variant": "title", "text": { "@path": "/spine/digest/headline" } },
+        { "id": "insightsBackdrop", "component": "Text", "text": { "@path": "/spine/digest/backdrop" } },
+        { "id": "insightsBackdropSources", "component": "SourceLinks", "sources": { "@path": "/spine/digest/backdropSources" } },
+        { "id": "insightsGrid", "component": "Row", "cell": "lg", "children": ["driversCard", "moversCard", "holdingsCard", "eventsCard"] },
+        { "id": "driversCard", "component": "Card", "title": "What moved your portfolio", "children": ["driversList"] },
+        { "id": "driversList", "component": "InsightList", "items": { "@path": "/spine/digest/drivers" } },
+        { "id": "moversCard", "component": "Card", "title": "Biggest movers", "children": ["moversList"] },
+        { "id": "moversList", "component": "InsightList", "items": { "@path": "/spine/digest/movers" } },
+        { "id": "holdingsCard", "component": "Card", "title": "About your holdings", "children": ["holdingsList"] },
+        { "id": "holdingsList", "component": "InsightList", "items": { "@path": "/spine/digest/holdings" } },
+        { "id": "eventsCard", "component": "Card", "title": "Coming up", "children": ["eventsList"] },
+        { "id": "eventsList", "component": "InsightList", "items": { "@path": "/spine/digest/events" } },
+        { "id": "insightsNote", "component": "Text", "variant": "note", "text": { "@path": "/spine/digest/note" } },
         { "id": "mainRow", "component": "Row", "children": ["watchColumn", "portfolioColumn"] },
 
         { "id": "watchColumn", "component": "Column", "size": "sidebar", "children": ["watchTitle", "addRow", "watchCards"] },
@@ -162,71 +198,6 @@
         { "id": "tableView", "component": "Show", "value": { "@path": "/view" }, "equals": "table", "child": "holdingsTable" },
         { "id": "holdingsTable", "component": "HoldingsTable", "rows": { "@path": "/portfolio/holdings" } }
       ]
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "dashboard",
-      "path": "/",
-      "value": {
-        "view": "charts",
-        "newTicker": "",
-        "prompt": "",
-        "busy": false,
-        "model": "claude-opus-5-5",
-        "effort": "medium",
-        "summary": "Stocks closed mostly higher. The S&P 500 rose 0.46% and the Nasdaq gained 0.64% as large-cap technology led, while the Dow slipped 0.18% on weakness in industrials. Small caps added 0.49%. Volatility eased, with the VIX down 3.77% to 15.84, and Treasury yields were little changed.",
-        "indexes": [
-          { "name": "S&P 500", "points": 6842.17, "change": 31.42, "changePct": 0.46, "day": [6810.75, 6807.7, 6814.41, 6825.56, 6820, 6818.22, 6827.08, 6829.45, 6812.32, 6833.98, 6818.02, 6819.03, 6837.98, 6818.81, 6827.33, 6820.91, 6823.19, 6837.79, 6844.67, 6843.51, 6843.38, 6829.84, 6843.4, 6842.17] },
-          { "name": "Nasdaq", "points": 22418.63, "change": 142.8, "changePct": 0.64, "day": [22275.83, 22321.25, 22245.16, 22324.72, 22265.31, 22259.61, 22334.72, 22343.16, 22361.81, 22363.46, 22371.49, 22368.37, 22303.97, 22340.45, 22327.79, 22384.84, 22363.48, 22361.33, 22416.59, 22375.09, 22437.43, 22412.02, 22382.49, 22418.63] },
-          { "name": "Dow Jones", "points": 47215.4, "change": -86.15, "changePct": -0.18, "day": [47301.55, 47292.19, 47280.73, 47312.81, 47293.23, 47273.12, 47293.45, 47281.07, 47264.94, 47272.71, 47246.73, 47233, 47262.64, 47254.51, 47246.12, 47231.81, 47238.44, 47210.09, 47252.05, 47210.71, 47201.56, 47246.04, 47226.01, 47215.4] },
-          { "name": "Russell 2000", "points": 2486.92, "change": 12.07, "changePct": 0.49, "day": [2474.85, 2473.25, 2475.73, 2475.52, 2478.06, 2479, 2475.73, 2475.92, 2480.04, 2475.35, 2478.27, 2482.96, 2483.4, 2481.1, 2481.07, 2482.8, 2481.17, 2482.02, 2487.2, 2482.99, 2486.15, 2482.14, 2489.57, 2486.92] },
-          { "name": "VIX", "points": 15.84, "change": -0.62, "changePct": -3.77, "day": [16.46, 16.29, 16.55, 16.29, 16.23, 16.31, 16.42, 16.21, 16.03, 16.18, 16.02, 16.38, 16.04, 16.14, 16.12, 16.23, 16.12, 16.21, 15.87, 15.83, 15.92, 15.85, 15.99, 15.84] }
-        ],
-        "watchlist": [
-          { "ticker": "NVDA", "name": "NVIDIA Corp.", "price": 184.32, "change": 2.41, "changePct": 1.33, "day": [181.91, 182.49, 182.13, 182.92, 182.14, 182.58, 183.19, 182.58, 182.47, 183.26, 183.63, 183.69, 182.63, 182.84, 183.11, 182.72, 182.97, 183.96, 184.33, 183.45, 184.09, 183.75, 183.68, 184.32] },
-          { "ticker": "TSLA", "name": "Tesla Inc.", "price": 412.75, "change": -6.2, "changePct": -1.48, "day": [418.95, 420.49, 420.2, 417.04, 418.66, 415.95, 418.74, 416.34, 415.98, 417.36, 414.57, 417.48, 415.09, 414.47, 415.66, 414.79, 414.88, 416.24, 413.88, 415.92, 411.71, 413.66, 413.67, 412.75] },
-          { "ticker": "AMZN", "name": "Amazon.com Inc.", "price": 238.1, "change": 1.05, "changePct": 0.44, "day": [237.05, 237.29, 237.2, 236.86, 237.52, 237.26, 237.28, 237.61, 237.6, 237.21, 237.8, 237.42, 237.3, 237.44, 237.37, 237.93, 237.98, 237.88, 237.51, 237.85, 238.19, 237.97, 237.82, 238.1] },
-          { "ticker": "META", "name": "Meta Platforms Inc.", "price": 702.44, "change": -3.9, "changePct": -0.55, "day": [706.34, 706.44, 706.22, 705.32, 706.09, 704.46, 706.29, 704.09, 706.32, 703.83, 703.98, 703.35, 704.83, 703.96, 704.45, 702.52, 702.43, 702.09, 702.25, 703.1, 701.75, 704.11, 702.1, 702.44] }
-        ],
-        "portfolio": {
-          "totalValue": 71253.2,
-          "dayChange": 80.1,
-          "dayChangePct": 0.11,
-          "totalGain": 12290.35,
-          "totalGainPct": 20.84,
-          "cash": 4200,
-          "holdings": [
-            { "symbol": "AAPL", "name": "Apple Inc.", "type": "Stocks", "assetClass": "US large cap", "price": 262.4, "quantity": 40, "pe": 33.1, "dayChangePct": 0.82, "dayChange": 85.37, "gain": 3214, "value": 10496, "weightPct": 14.73, "ytdPct": 14.2 },
-            { "symbol": "MSFT", "name": "Microsoft Corp.", "type": "Stocks", "assetClass": "US large cap", "price": 508.15, "quantity": 18, "pe": 36.4, "dayChangePct": -0.35, "dayChange": -32.13, "gain": 2105.3, "value": 9146.7, "weightPct": 12.84, "ytdPct": 9.6 },
-            { "symbol": "CROX", "name": "Crocs Inc.", "type": "Stocks", "assetClass": "US small cap", "price": 96.2, "quantity": 30, "pe": 7.9, "dayChangePct": -1.12, "dayChange": -32.69, "gain": -412.5, "value": 2886, "weightPct": 4.05, "ytdPct": -11.8 },
-            { "symbol": "VOO", "name": "Vanguard S&P 500 ETF", "type": "Stock ETFs", "assetClass": "US large cap", "price": 628.3, "quantity": 25, "pe": 27.2, "dayChangePct": 0.45, "dayChange": 70.37, "gain": 4380.25, "value": 15707.5, "weightPct": 22.04, "ytdPct": 16.4 },
-            { "symbol": "IWM", "name": "iShares Russell 2000 ETF", "type": "Stock ETFs", "assetClass": "US small cap", "price": 247.6, "quantity": 20, "pe": 17.8, "dayChangePct": 0.51, "dayChange": 25.13, "gain": 318.4, "value": 4952, "weightPct": 6.95, "ytdPct": 7.9 },
-            { "symbol": "VXUS", "name": "Vanguard Total Intl Stock ETF", "type": "Stock ETFs", "assetClass": "International", "price": 74.85, "quantity": 80, "pe": 15.9, "dayChangePct": 0.22, "dayChange": 13.14, "gain": 702.4, "value": 5988, "weightPct": 8.4, "ytdPct": 19.3 },
-            { "symbol": "UST", "name": "US Treasury Note 4.25% 2034", "type": "Bonds", "assetClass": "Bonds", "price": 99.42, "quantity": 50, "dayChangePct": 0.06, "dayChange": 2.98, "gain": -29, "value": 4971, "weightPct": 6.98 },
-            { "symbol": "BND", "name": "Vanguard Total Bond Market ETF", "type": "Bond ETFs", "assetClass": "Bonds", "price": 73.9, "quantity": 90, "dayChangePct": 0.11, "dayChange": 7.31, "gain": 121.5, "value": 6651, "weightPct": 9.33 },
-            { "symbol": "BTC", "name": "Bitcoin", "type": "Crypto", "assetClass": "Crypto", "price": 104250, "quantity": 0.06, "dayChangePct": -0.94, "dayChange": -59.35, "gain": 1890, "value": 6255, "weightPct": 8.78 },
-            { "symbol": "CASH", "name": "US Dollar", "type": "Cash", "assetClass": "Cash", "price": 1, "quantity": 4200, "dayChangePct": 0, "dayChange": 0, "gain": 0, "value": 4200, "weightPct": 5.89 }
-          ],
-          "byType": [
-            { "name": "Stocks", "pct": 31.62 },
-            { "name": "Stock ETFs", "pct": 37.4 },
-            { "name": "Bonds", "pct": 6.98 },
-            { "name": "Bond ETFs", "pct": 9.33 },
-            { "name": "Crypto", "pct": 8.78 },
-            { "name": "Cash", "pct": 5.89 }
-          ],
-          "byClass": [
-            { "name": "US large cap", "pct": 49.61 },
-            { "name": "US small cap", "pct": 11 },
-            { "name": "International", "pct": 8.4 },
-            { "name": "Bonds", "pct": 16.31 },
-            { "name": "Crypto", "pct": 8.78 },
-            { "name": "Cash", "pct": 5.89 }
-          ]
-        }
-      }
     }
   }
 ]

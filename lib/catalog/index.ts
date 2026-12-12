@@ -35,7 +35,7 @@ export const TextApi = {
   name: "Text",
   schema: z.object({
     text: S.DynamicString,
-    variant: z.enum(["body", "title", "heading"]).optional(),
+    variant: z.enum(["body", "title", "heading", "note"]).optional(), // note: small and muted
   }),
 };
 
@@ -157,4 +157,18 @@ export const HoldingsTableApi = {
   name: "HoldingsTable",
   // Rows: { symbol, name, price, quantity, pe?, dayChangePct, gain, value, weightPct }
   schema: z.object({ rows: S.DynamicValue }),
+};
+
+// AI insights
+
+// One line of links, one per source. Sources: { title, publisher, url }[]
+export const SourceLinksApi = {
+  name: "SourceLinks",
+  schema: z.object({ sources: S.DynamicValue }),
+};
+
+// Items: { heading, meta?, tone?: "up" | "down", text, sources }[]
+export const InsightListApi = {
+  name: "InsightList",
+  schema: z.object({ items: S.DynamicValue }),
 };

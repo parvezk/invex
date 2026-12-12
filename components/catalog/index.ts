@@ -8,11 +8,13 @@ import { Chart } from "./Chart";
 import { Column } from "./Column";
 import { HoldingsTable } from "./HoldingsTable";
 import { IndexTile } from "./IndexTile";
+import { InsightList } from "./InsightList";
 import { Legend } from "./Legend";
 import { Loader } from "./Loader";
 import { Row } from "./Row";
 import { Select } from "./Select";
 import { Show } from "./Show";
+import { SourceLinks } from "./SourceLinks";
 import { Sparkline } from "./Sparkline";
 import { StatTile } from "./StatTile";
 import { Text } from "./Text";
@@ -23,4 +25,5 @@ import { WatchCard } from "./WatchCard";
 export const invexCatalog = new Catalog<ReactComponentImplementation>(CATALOG_ID, PROTOCOL_VERSION, [
   Row, Column, Card, Text, Show, TextField, Select, Button, Loader, ViewSwitch,
   Sparkline, IndexTile, WatchCard, StatTile, Chart, Legend, HoldingsTable,
+  SourceLinks, InsightList,
 ]);

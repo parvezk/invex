@@ -61,6 +61,7 @@ export async function buildDataModel() {
     newTicker: "",
     prompt: "",
     busy: false,
+    spine: { busy: false, state: "idle", status: "" },
     model: "claude-opus-5-5",
     effort: "medium",
     summary: `The ${indexes.map(moved).join(", the ")}.`,

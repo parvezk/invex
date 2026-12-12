@@ -15,11 +15,12 @@
 --font-sans:"Geist",system-ui,sans-serif;--font-mono:"Geist Mono",ui-monospace,monospace;--font-size-xs:11px;--font-size-sm:12px;--font-size-md:13px;--font-size-lg:18px;
 --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--radius-1:4px;--radius-2:6px}
 body{margin:0;background:var(--color-bg)}
-a{color:var(--color-accent)}a:hover{color:var(--color-text)}
+a{color:var(--color-muted)}a:hover{color:var(--color-text)}
 .up{color:var(--color-up)}.down{color:var(--color-down)}.flat{color:var(--color-muted)}
 .s1{color:var(--color-series-1)}.s2{color:var(--color-series-2)}.s3{color:var(--color-series-3)}.s4{color:var(--color-series-4)}.s5{color:var(--color-series-5)}.s6{color:var(--color-series-6)}
 .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 input::placeholder{color:var(--color-muted)}
+.irow{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2) 0;border-bottom:1px solid var(--color-border)}.irow.first{padding-top:0}.irow.last{padding-bottom:0;border-bottom:0}
 .t{border-collapse:separate;border-spacing:0;overflow:clip}.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
 </style>
 </helmet>
@@ -92,6 +93,22 @@ input::placeholder{color:var(--color-muted)}
 <h2 style="margin: 0; font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: 500; color: var(--color-accent)">Loader (active)</h2>
 <div role="status" style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-muted)"><span aria-hidden="true" style="flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--color-border); border-top-color: var(--color-accent); border-radius: 50%"></span><span>Generating view…</span></div>
 </div>
+<div style="flex: 0 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2)">
+<h2 style="margin: 0; font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: 500; color: var(--color-accent)">InsightList (tone up, tone down, no tone and no sources)</h2>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-3)">
+<sc-for list="{{ insightItems }}" as="it" hint-placeholder-count="3">
+<div class="{{ it.row }}">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3)"><span style="font-weight: 500">{{ it.heading }}</span><span class="{{ it.cls }}" style="font-size: var(--font-size-sm); text-align: right">{{ it.meta }}</span></div>
+<p style="margin: 0">{{ it.text }}</p>
+<sc-if value="{{ it.cited }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--font-size-xs)"><sc-for list="{{ it.sources }}" as="s" hint-placeholder-count="1"><a href="{{ s.url }}" title="{{ s.title }}" target="_blank" rel="noopener noreferrer">{{ s.publisher }}</a></sc-for></div></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="flex: 0 1 240px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2)">
+<h2 style="margin: 0; font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: 500; color: var(--color-accent)">SourceLinks</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--font-size-xs)"><a href="https://example.com/" title="Stocks close mostly higher as technology leads" target="_blank" rel="noopener noreferrer">Reuters</a><a href="https://example.com/" title="Wall Street gains ahead of Fed meeting" target="_blank" rel="noopener noreferrer">CNBC</a></div>
+</div>
 <div style="flex: 0 1 100%; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2)">
 <h2 style="margin: 0; font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: 500; color: var(--color-accent)">Legend</h2>
 <div style="display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4)"><div style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm)"><span class="s1" style="width: 8px; height: 8px; border-radius: 2px; background: currentColor; flex: none"></span><span>Stocks</span><span class="num" style="color: var(--color-muted)">31.62%</span></div>
@@ -153,7 +170,7 @@ input::placeholder{color:var(--color-muted)}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1170}}'>
 class Component extends DCLogic {
 renderVals() {
 const pts = (a, w, h, top) => { const mn = Math.min(...a), mx = Math.max(...a), n = a.length; return 'M' + a.map((v, i) => (i / (n - 1) * w).toFixed(1) + ' ' + (top + h - (v - mn) / (mx - mn) * h).toFixed(1)).join(' L'); };
@@ -161,7 +178,17 @@ const spark = (a) => { const line = pts(a, 100, 28, 2); return { line, area: lin
 const up = spark([6810.75,6807.7,6814.41,6825.56,6820,6818.22,6827.08,6829.45,6812.32,6833.98,6818.02,6819.03,6837.98,6818.81,6827.33,6820.91,6823.19,6837.79,6844.67,6843.51,6843.38,6829.84,6843.4,6842.17]);
 const down = spark([418.95,420.49,420.2,417.04,418.66,415.95,418.74,416.34,415.98,417.36,414.57,417.48,415.09,414.47,415.66,414.79,414.88,416.24,413.88,415.92,411.71,413.66,413.67,412.75]);
 const linePath = pts([71173.1,71158.97,71176.79,71184.87,71234.94,71211.46,71203.67,71163.34,71179.31,71233.71,71232.96,71211.2,71173.69,71240.91,71246.17,71181.38,71190.22,71214.22,71207.9,71215.37,71256.45,71251.9,71285.17,71253.2], 330, 105, 15);
-return { up, down, linePath };
+const src = (publisher, title) => ({ publisher, title, url: 'https://example.com/' });
+const reuters = src('Reuters', 'Stocks close mostly higher as technology leads');
+const cnbc = src('CNBC', 'Wall Street gains ahead of Fed meeting');
+const fed = src('Federal Reserve', 'FOMC meeting calendar');
+const items = (list) => list.map(([heading, meta, tone, text, sources], i) => ({ heading, meta, text, sources, cited: sources.length > 0, cls: (tone || 'flat') + ' num', row: 'irow' + (i === 0 ? ' first' : '') + (i === list.length - 1 ? ' last' : '') }));
+const insightItems = items([
+['AAPL · Apple Inc.', '+$85.37 (+0.82%)', 'up', 'Rose with other large technology companies.', [reuters, cnbc]],
+['BTC · Bitcoin', '−$59.35 (−0.94%)', 'down', 'Slipped as traders waited for the Federal Reserve decision.', [src('CoinDesk', 'Bitcoin drifts lower before Fed decision')]],
+['Dec 18 · November consumer price index', 'PORTFOLIO, BND', '', 'Inflation data shapes how fast rates may fall next year.', []],
+]);
+return { up, down, linePath, insightItems };
 }
 }
 </script>
