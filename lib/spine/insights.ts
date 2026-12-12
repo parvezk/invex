@@ -7,8 +7,8 @@ type Digest = {
   session: string;
   marketBackdrop: string;
   backdropSourceIds?: number[];
-  returnDrivers: { symbol: string; name: string; dayChangePct: number; contributionUsd: number; why: string; sourceIds: number[] }[];
-  topMovers: { symbol: string; name: string; dayChangePct: number; why: string; sourceIds: number[] }[];
+  returnDrivers: { symbol: string; name: string; dayChangePct: number | null; contributionUsd: number | null; why: string; sourceIds: number[] }[];
+  topMovers: { symbol: string; name: string; dayChangePct: number | null; why: string; sourceIds: number[] }[];
   holdingInsights: { symbol: string; name: string; summary: string; sourceIds: number[] }[];
   upcomingEvents: { date: string; title: string; affects: string[]; whyItMatters: string; sourceIds: number[] }[];
   sources: Source[];
@@ -16,10 +16,13 @@ type Digest = {
   disclaimer: string;
 };
 
-const signed = (n: number) => `${n >= 0 ? "+" : "-"}${Math.abs(n).toFixed(2)}`;
-const usd = (n: number) =>
-  `${n >= 0 ? "+" : "-"}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const tone = (n: number) => (n >= 0 ? "up" : "down");
+// Spine sends null for a number it does not have: show that, never a zero.
+const pct = (n: number | null) => (n === null ? "n/a" : `${n >= 0 ? "+" : "-"}${Math.abs(n).toFixed(2)}%`);
+const usd = (n: number | null) =>
+  n === null
+    ? "n/a"
+    : `${n >= 0 ? "+" : "-"}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const tone = (n: number | null) => (n === null ? undefined : n >= 0 ? "up" : "down");
 const day = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -36,14 +39,14 @@ export function toInsights(d: Digest) {
     backdropSources: sources(d.backdropSourceIds),
     drivers: d.returnDrivers.map((r) => ({
       heading: `${r.symbol} · ${r.name}`,
-      meta: `${usd(r.contributionUsd)} (${signed(r.dayChangePct)}%)`,
+      meta: `${usd(r.contributionUsd)} (${pct(r.dayChangePct)})`,
       tone: tone(r.contributionUsd),
       text: r.why,
       sources: sources(r.sourceIds),
     })),
     movers: d.topMovers.map((m) => ({
       heading: `${m.symbol} · ${m.name}`,
-      meta: `${signed(m.dayChangePct)}%`,
+      meta: pct(m.dayChangePct),
       tone: tone(m.dayChangePct),
       text: m.why,
       sources: sources(m.sourceIds),
