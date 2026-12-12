@@ -1,17 +1,13 @@
 import { Suspense } from "react";
 import DashboardLoader from "@/components/DashboardLoader";
 import { buildDataModel } from "@/lib/data/dashboard";
-import sample from "@/lib/sample/dashboard.json";
+import layout from "@/lib/layout/dashboard.json";
 
-// The sample file holds three A2UI messages: createSurface, updateComponents (the layout)
-// and updateDataModel (made-up numbers). Live mode keeps the layout and swaps in real data.
-// INVEX_SAMPLE=1 renders the sample as is, for working offline.
+// The layout file holds two A2UI messages: createSurface and updateComponents.
+// The data model is always built from live Yahoo quotes.
 async function LiveDashboard() {
-  const [createSurface, updateComponents, sampleData] = sample;
-  const dataMessage =
-    process.env.INVEX_SAMPLE === "1"
-      ? sampleData
-      : { version: "1.0", updateDataModel: { surfaceId: "dashboard", path: "/", value: await buildDataModel() } };
+  const [createSurface, updateComponents] = layout;
+  const dataMessage = { version: "1.0", updateDataModel: { surfaceId: "dashboard", path: "/", value: await buildDataModel() } };
   return <DashboardLoader messages={[createSurface, updateComponents, dataMessage]} />;
 }
 
