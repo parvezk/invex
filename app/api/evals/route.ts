@@ -1,4 +1,5 @@
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { evaluate } from "langsmith/evaluation";
 import * as z from "zod/v4";
 import type { Row } from "@/lib/agent/derive";
 import { INSTRUCTIONS } from "@/lib/agent/instructions";
@@ -14,6 +15,9 @@ import { anthropicClient } from "@/lib/tracing";
 //   ?action=status&batch=ID          progress
 //   ?action=report&batch=ID          grades the results, with token use and cost per model and effort
 //   ?action=judge&batch=ID           sends a second batch: Claude scores each view from a view batch
+//   ?action=langsmith&batch=ID&judge=ID  loads a finished view batch (and its judge batch) into LangSmith:
+//                                        dataset "invex-generate-view", one experiment per model and effort.
+//                                        No Claude calls, so no credit spent. Needs LANGSMITH_API_KEY.
 export const maxDuration = 300;
 
 const MODELS = ["claude-opus-5-5", "claude-fable-5-2"] as const;
@@ -36,6 +40,10 @@ const parse = (text: string) => {
 const short = (model: string) => model.replace("claude-", "").replace(/-/g, "");
 const viewPrompt = (holdings: Row[], prompt: string) =>
   `Holdings:\n${JSON.stringify(holdings.map(({ symbol, name, type, assetClass }) => ({ symbol, name, type, assetClass })))}\n\nRequest: ${prompt}`;
+
+// What each LangSmith evaluator receives: the dataset input and the looked-up batch output.
+type Loose = { inputs: Record<string, unknown>; outputs: Record<string, unknown> };
+type Scored = { inputs: { prompt: string }; outputs: { view: string; id: string; outputTokens: number; cost: number } };
 
 const Verdict = z.object({
   score: z.number().describe("1 (does not answer) to 5 (answers it well with the fewest components)"),
@@ -137,6 +145,80 @@ export async function GET(req: Request) {
     return Response.json({ batch: batch.id, suite: "judge", requests: requests.length });
   }
 
+  if (action === "langsmith") {
+    const dataset = "invex-generate-view";
+    const { Client } = await import("langsmith");
+    const ls = new Client();
+    if (!(await ls.hasDataset({ datasetName: dataset }))) {
+      await ls.createDataset(dataset, { description: "Requests for the InveX Generate box (lib/evals/cases.ts)" });
+      await ls.createExamples(
+        VIEW_CASES.map((c) => ({ dataset_name: dataset, inputs: { prompt: c.prompt }, reference_outputs: { expect: c.expect ?? null } })),
+      );
+    }
+    // Judge scores by view id, when a judge batch is given.
+    const scores = new Map<string, { score: number; issues: string }>();
+    const judgeId = url.searchParams.get("judge");
+    if (judgeId) {
+      for await (const r of await client.beta.messages.batches.results(judgeId)) {
+        if (r.result.type !== "succeeded") continue;
+        const v = Verdict.safeParse(parse(r.result.message.content.map((b) => (b.type === "text" ? b.text : "")).join("")));
+        if (v.success) scores.set(r.custom_id.replace(/^judge-/, ""), v.data);
+      }
+    }
+    // The batch outputs, by model and effort, then by prompt.
+    const byConfig = new Map<string, Map<string, { id: string; text: string; outputTokens: number; cost: number }>>();
+    for (const r of results) {
+      if (r.result.type !== "succeeded" || !r.custom_id.startsWith("view-")) continue;
+      const [, model, effort, index] = r.custom_id.split("-");
+      const m = r.result.message;
+      const price = PRICE[m.model];
+      const config = `${model}-${effort}`;
+      if (!byConfig.has(config)) byConfig.set(config, new Map());
+      byConfig.get(config)!.set(VIEW_CASES[Number(index)].prompt, {
+        id: r.custom_id,
+        text: m.content.map((b) => (b.type === "text" ? b.text : "")).join(""),
+        outputTokens: m.usage.output_tokens,
+        cost: (m.usage.input_tokens * price.input + m.usage.output_tokens * price.output) / 1e6,
+      });
+    }
+    // One experiment per config. The "target" only looks up what the batch already produced.
+    const experiments = await Promise.all(
+      [...byConfig].map(async ([config, outputs]) => {
+        const done = await evaluate(
+          async (inputs: Record<string, unknown>) => {
+            const o = outputs.get(inputs.prompt as string);
+            return { view: o?.text ?? "", id: o?.id, outputTokens: o?.outputTokens ?? 0, cost: o?.cost ?? 0 };
+          },
+          {
+            data: dataset,
+            experimentPrefix: config,
+            description: `Batch ${batchId}${judgeId ? `, judged by ${JUDGE.model} ${JUDGE.effort} (batch ${judgeId})` : ""}`,
+            metadata: { config, batch: batchId, judgeBatch: judgeId },
+            maxConcurrency: 8,
+            evaluators: [
+              (a: Loose) => {
+                const { inputs, outputs: o } = a as Scored;
+                const c = VIEW_CASES.find((x) => x.prompt === inputs.prompt)!;
+                const failed = gradeView(o.view, c, holdings, portfolio).failed;
+                return { key: "code_checks", score: failed.length ? 0 : 1, comment: failed.join("; ") };
+              },
+              (a: Loose) => {
+                const o = (a as Scored).outputs;
+                const v = scores.get(o.id);
+                return { key: "judge_score", score: v?.score, comment: v?.issues };
+              },
+              (a: Loose) => ({ key: "output_tokens", score: (a as Scored).outputs.outputTokens }),
+              (a: Loose) => ({ key: "cost_usd", score: Number((a as Scored).outputs.cost.toFixed(5)) }),
+            ],
+          },
+        );
+        return { config, experiment: done.experimentName };
+      }),
+    );
+    await ls.awaitPendingTraceBatches();
+    return Response.json({ dataset, experiments });
+  }
+
   if (action === "report") {
     const figures = riskFigures(holdings as unknown as Holding[]);
     const rows = results.map((r) => {
@@ -181,5 +263,5 @@ export async function GET(req: Request) {
     return Response.json({ batch: batchId, summary, rows: trimmed });
   }
 
-  return new Response("action must be submit, status, report or judge", { status: 400 });
+  return new Response("action must be submit, status, report, judge or langsmith", { status: 400 });
 }
